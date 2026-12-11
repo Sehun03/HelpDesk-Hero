@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helpdesk Hero — IT Career Sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#18202b;--paper:#ffffff;--soft:#f2f5f8;--line:#d5dde6;--title:#243447;--accent:#ff7a59;--teal:#22a699;--ok:#1f9d55;--okbg:#e3f6ea;--bad:#c0392b;--badbg:#fdeaea;--muted:#6b7887;--px:'Silkscreen',monospace;--ui:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1520;color:var(--ink);font-family:var(--ui);overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+/* ---------- title ---------- */
+#title{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1d3550,#0b121b 70%);z-index:50}
+#title .stars{position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1px,transparent 1px);background-size:38px 38px;opacity:.35}
+.tbox{position:relative;text-align:center;color:#fff;max-width:620px;padding:24px}
+.logo{font-family:var(--px);font-size:clamp(38px,8vw,76px);line-height:1;letter-spacing:2px;color:#ffd166;text-shadow:4px 4px 0 #ff7a59,8px 8px 0 #0006}
+.logo small{display:block;font-size:.32em;color:#9fe3d8;text-shadow:2px 2px 0 #0008;margin-top:14px;letter-spacing:3px}
+.tbox p{color:#c7d3e0;line-height:1.6;font-size:15px}
+.pxbtn{font-family:var(--px);font-size:16px;background:var(--accent);color:#fff;border:0;padding:14px 26px;box-shadow:0 5px 0 #b44a30;border-radius:4px;margin:6px;transition:transform .08s}
+.pxbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b44a30}
+.pxbtn.alt{background:#34495e;box-shadow:0 5px 0 #1d2a36}
+/* ---------- office ---------- */
+#office{position:fixed;inset:0;background:#1c1f2b}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#1c1f2b}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5;flex-wrap:wrap;justify-content:center}
+.hb{font-family:var(--px);font-size:13px;color:#fff;background:#1a2433ee;border:3px solid #f5e6b8;padding:7px 12px;display:flex;align-items:center;gap:10px;border-radius:3px}
+.hb .bar{width:90px;height:10px;background:#333;border:1px solid #000}
+.hb .bar i{display:block;height:100%;background:#7ee07e}
+.hb button{font-family:var(--px);font-size:12px;background:#ff7a59;border:0;color:#fff;padding:4px 8px;border-radius:2px}
+#prompt{position:fixed;bottom:9vh;left:50%;transform:translateX(-50%);font-family:var(--px);color:#fff;background:#000c;padding:8px 14px;border:2px solid #ffd166;font-size:14px;z-index:5}
+#talk{position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);width:min(680px,92vw);background:#fffdf5;border:4px solid #18202b;box-shadow:6px 6px 0 #000a;padding:14px 18px;z-index:6;font-size:15px;line-height:1.55}
+#talk b.n{font-family:var(--px);color:#b44a30;display:block;margin-bottom:4px}
+#talk .k{float:right;font-family:var(--px);font-size:11px;color:var(--muted)}
+#keys{position:fixed;bottom:10px;left:12px;color:#8094aa;font-size:12px;font-family:var(--px);z-index:4}
+/* ---------- desktop ---------- */
+#desk{position:fixed;inset:0;background:linear-gradient(160deg,#16394a,#0c1c27 60%,#091620);z-index:20;overflow:hidden}
+#desk:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px}
+#icons{position:absolute;top:12px;left:14px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:4px;max-height:calc(100% - 60px);z-index:1}
+@media (max-height:820px){.ic{padding:4px 4px!important}.ic span{font-size:24px!important;margin-bottom:2px!important}}
+.ic{width:92px;background:none;border:1px solid transparent;color:#fff;font-size:12px;padding:8px 4px;border-radius:6px;text-align:center}
+.ic:hover{background:#ffffff14;border-color:#ffffff22}
+.ic span{display:block;font-size:30px;margin-bottom:4px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:44px;background:#0a121aee;border-top:1px solid #ffffff22;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:9999}
+#bar .brand{font-family:var(--px);color:#ffd166;margin-right:10px;font-size:13px}
+#bar .tb{background:#ffffff14;border:1px solid #ffffff22;color:#e8eef5;font-size:12px;padding:6px 10px;border-radius:4px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .sp{flex:1}
+#bar .clock{font-family:var(--px);color:#fff;font-size:13px;margin:0 10px}
+#bar .lo{background:var(--accent);border:0;color:#fff;padding:7px 12px;border-radius:4px;font-weight:600;font-size:12px}
+#bar .lv{font-family:var(--px);font-size:12px;color:#9fe3d8}
+#bar .lv,#bar .clock,#bar .lo{white-space:nowrap;flex:none}
+#bar .tb{min-width:0;flex:0 1 auto}
+@media (max-width:1000px){#bar .lv{display:none}}
+.win{position:absolute;background:var(--paper);border:1px solid #0b1520;border-radius:8px;box-shadow:0 18px 50px #000a;display:flex;flex-direction:column;min-width:320px;max-height:calc(100vh - 70px)}
+.wt{background:var(--title);color:#fff;padding:8px 10px 8px 14px;border-radius:7px 7px 0 0;display:flex;align-items:center;gap:8px;cursor:move;user-select:none;font-weight:600;font-size:13px}
+.wt .x{margin-left:auto;background:#ffffff22;border:0;color:#fff;width:24px;height:22px;border-radius:4px}
+.wt .x:hover{background:var(--bad)}
+.wb{overflow:auto;padding:14px;font-size:13.5px;line-height:1.45}
+.win.focus .wt{background:#1b2a3a;box-shadow:inset 0 -3px 0 var(--accent)}
+/* ui bits */
+.btn{background:#fff;border:1px solid #9aa8b6;border-radius:5px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--accent);border-color:#d85d3e;color:#fff}
+.btn.go{background:var(--teal);border-color:#188a7f;color:#fff}
+.btn.dan{color:var(--bad);border-color:#e0a8a2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;background:#e6ebf1;color:#3b4a5a}
+.pill.open{background:#fff1d6;color:#8a5a00}.pill.prog{background:#dff3f1;color:#0f6f66}.pill.done{background:var(--okbg);color:var(--ok)}.pill.lock{background:#eee;color:#888}.pill.red{background:var(--badbg);color:var(--bad)}.pill.p1{background:#ffd9d9;color:#a4001c;font-weight:700}.pill.p2{background:#ffe7cc;color:#9a4b00}.pill.p3{background:#dde9ff;color:#1d4ea3}.pill.p4{background:#eee;color:#666}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 12px}
+.tabs button{background:none;border:0;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:5px 6px;background:var(--soft);position:sticky;top:0}
+td{padding:5px 6px;border-bottom:1px solid #eef1f4;vertical-align:top}
+tr.sel td{background:#e3f1ff}
+tr.click{cursor:pointer}tr.click:hover td{background:#f4f8fc}
+input[type=text],input[type=password],select{font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid #9aa8b6;border-radius:4px;background:#fff}
+/* work computer is a light UI: keep native controls light even when the page asks for dark */
+.win,#modal .mbox{color-scheme:light}
+input[type=text],input[type=password],textarea,select{color:#18202b;color-scheme:light}
+.win input:not(#term-in):not([type=checkbox]),.win textarea,.win select,#modal input,#modal select{color:#18202b!important;-webkit-text-fill-color:#18202b!important;background-color:#fff!important;caret-color:#18202b;opacity:1}
+.win input::placeholder,.win textarea::placeholder{color:#8a97a5!important;-webkit-text-fill-color:#8a97a5!important}
+#term input{color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff}
+select option{color:#18202b;background:#fff}
+.pwf{display:inline-flex;align-items:center;gap:4px}
+.pwf input{flex:1;min-width:0;letter-spacing:1px}
+.pwf .eye{border:1px solid #9aa8b6;background:#fff;border-radius:4px;padding:3px 6px;font-size:14px;line-height:1}
+.pwf .eye.on{background:#e3f1ff;border-color:#1979ca}
+label.ck{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:5px;margin:3px 0}
+label.ck.hl{background:var(--okbg)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:6px;font-size:13px}
+.fb.no{background:var(--badbg);border:1px solid #efb4ad}.fb.ok{background:var(--okbg);border:1px solid #9fd8b2;font-weight:600;color:var(--ok)}
+.note{background:#fff8e6;border:1px solid #f1dca5;padding:8px 10px;border-radius:6px;font-size:12.5px;color:#6d5310}
+.muted{color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:12px;background:#eef2f6;padding:1px 5px;border-radius:3px}
+.tk{padding:10px 12px;border-left:3px solid transparent;border-bottom:1px solid #eef1f4;cursor:pointer}
+.tk:hover{background:#f6f9fc}.tk.sel{border-left-color:var(--accent);background:#fff7f3}.tk.locked{opacity:.5;cursor:default}
+.tk h4{margin:3px 0 1px;font-size:14px}
+.split{display:grid;grid-template-columns:210px 1fr;gap:12px;min-height:300px}
+.tree{border-right:1px solid var(--line);padding-right:8px;font-size:12.5px}
+.tree div{padding:4px 7px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.tree div:hover{background:var(--soft)}.tree div.on{background:#e3f1ff;font-weight:600}
+.tree .root{font-weight:700;cursor:default}
+.step{display:flex;gap:10px;padding:8px 10px;border-radius:6px;margin:4px 0}
+.step.done{background:var(--okbg)}
+.step .n{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #c9a27c;display:grid;place-items:center;font-weight:700;font-size:12px;color:#a06a3b}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+#term{background:#0e1620;color:#cfe8d6;font-family:var(--mono);font-size:12.5px;padding:10px;min-height:300px;border-radius:6px;white-space:pre-wrap}
+#term .in{display:flex;gap:6px}#term input{flex:1;background:none;border:0;color:#fff;font:inherit;outline:none}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:12.5px}
+.kv div:nth-child(odd){color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px}
+.choice{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;line-height:1.4;font-weight:500}
+/* ---------- modals ---------- */
+#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:100000}
+.mbox{background:#fffdf5;border:4px solid #18202b;box-shadow:8px 8px 0 #000;max-width:520px;width:92vw;padding:22px;position:relative}
+.mbox h2{font-family:var(--px);margin:0 0 10px;font-size:22px}
+.lvup{font-family:var(--px);font-size:46px;color:#d2452e;text-align:center;text-shadow:3px 3px 0 #ffd166;margin:8px 0 4px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.badge{display:flex;gap:16px;align-items:center;background:#fff;border:2px solid #18202b;padding:14px;position:relative}
+.badge canvas{border:2px solid #18202b;background:#cfe7f5;image-rendering:pixelated}
+.stamp{position:absolute;right:14px;bottom:10px;font-family:var(--px);font-size:22px;color:#d2452e;border:3px solid #d2452e;padding:2px 8px;transform:rotate(-12deg);animation:stamp .5s .3s both}
+@keyframes stamp{0%{transform:rotate(-12deg) scale(3);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+.ladder div{padding:8px 12px;margin:6px 0;border:2px solid #c8cfd8;border-radius:4px;background:#eef1f4;color:#7a8794}
+.ladder div.cur{background:#ffe9a8;border-color:#e0b43a;color:var(--ink);font-weight:700}
+.ladder div.past{background:#e3f6ea;border-color:#9fd8b2;color:var(--ok)}
+.ladder small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+/* ---------- title: press start ---------- */
+.pstart{font-family:var(--px);font-size:clamp(22px,4.4vw,38px);color:#ffd166;background:#2b2f6b;border:4px solid #f4f4f7;box-shadow:0 0 0 4px #1a1c3a,6px 6px 0 4px #0008;padding:10px 22px;margin:18px auto 6px;display:inline-block;letter-spacing:2px;animation:blink 1.1s steps(2) infinite}
+.pstart small{display:block;font-size:.5em;color:#cfe0ff;letter-spacing:3px;margin-top:4px}
+@keyframes blink{50%{color:#fff3c4}}
+#tview+#tbtns{margin-top:12px}
+/* ---------- classic Windows look for the work computer ---------- */
+#desk{background:linear-gradient(160deg,#0a5aa8,#0b3f7a 55%,#082a55)}
+.win{border-radius:0;border:1px solid #6b8fbf;font-family:'Segoe UI',Tahoma,var(--ui);box-shadow:0 8px 30px #0007}
+.wt{background:#fff;color:#222;font-weight:400;border-radius:0;padding:0 0 0 10px;height:32px;font-size:12.5px;border-bottom:1px solid #e3e3e3}
+.wt .wi{font-size:14px}
+.wt .wctl{margin-left:auto;display:flex;height:100%}
+.wt .wctl button{width:42px;height:100%;display:grid;place-items:center;color:#333;background:none;border:0;border-radius:0;font-size:13px}
+.wt .wctl button:hover{background:#e5e5e5}.wt .wctl .x:hover{background:#e81123;color:#fff}
+.win.min{display:none}
+.win.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 44px)!important;max-height:none}
+.win.max .wb{flex:1}
+#bar .tb.on{background:#ffffff30;border-color:#ffffff66}#bar .tb.mn{opacity:.6}
+.wt .x:hover{background:#e81123;color:#fff}
+.win.focus{border-color:#1979ca}
+.win.focus .wt{background:#fff;box-shadow:none}
+.win:not(.focus) .wt{color:#999}
+.wb{background:#fff}
+.menubar{display:flex;gap:2px;font-size:12px;margin:-14px -14px 0;padding:2px 6px;background:#fff;border-bottom:1px solid #eee}
+.menubar span{padding:3px 8px;cursor:default}.menubar span:hover{background:#e5f1fb}
+.toolbar{display:flex;gap:2px;margin:0 -14px 10px;padding:3px 8px;background:#f5f6f7;border-bottom:1px solid #ddd;font-size:14px;color:#555}
+.toolbar span{padding:1px 5px;cursor:default;filter:grayscale(.3)}.toolbar i{width:1px;background:#ccc;margin:0 4px}
+.tree{font-family:'Segoe UI',Tahoma,var(--ui)}
+.tree div{border-radius:0;padding:3px 6px}
+.tree div.on{background:#cce8ff;font-weight:400;outline:1px solid #99d1ff}
+.tree .ou{padding-left:22px}
+.tree .ou:before{content:"› ";color:#888}
+/* ---------- guide ---------- */
+#guide{position:fixed;z-index:99990;width:min(360px,92vw);background:#fffdf5;border:3px solid #18202b;box-shadow:5px 5px 0 #000a;font-size:13.5px;line-height:1.5}
+#guide.office{left:14px;bottom:36px}#guide.desk{right:14px;bottom:56px}
+#guide .gh{display:flex;align-items:center;gap:8px;background:#ffd166;padding:5px 10px;font-family:var(--px);font-size:12px;border-bottom:2px solid #18202b}
+#guide .gh button{margin-left:auto;background:none;border:0;font-weight:700;font-size:14px}
+#guide .gb{padding:10px 12px}
+#guide .gp{height:6px;background:#e6ebf1;margin-bottom:8px;border-radius:3px;overflow:hidden}#guide .gp i{display:block;height:100%;background:var(--teal)}
+#guide .gfb{margin-top:8px;padding:6px 8px;background:var(--badbg);border-radius:4px;font-size:12.5px}
+#guide .gbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#guide.min .gb{display:none}
+.pulse{position:relative;animation:pl 1s ease-in-out infinite;outline:3px solid #ffd166!important;outline-offset:2px;z-index:2}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 #ffd16600}50%{box-shadow:0 0 14px 6px #ffd166cc}}
+.howto h3{font-family:var(--px);font-size:13px;margin:16px 0 6px;color:#b44a30}
+.howto ol,.howto ul{margin:0;padding-left:20px}.howto li{margin:4px 0}
+.kb{display:inline-block;font-family:var(--px);font-size:11px;border:2px solid #18202b;border-bottom-width:4px;padding:0 6px;border-radius:3px;background:#fff}
+#toasts{position:fixed;top:14px;right:14px;z-index:100001;display:grid;gap:8px}
+.toast{background:#18202b;color:#fff;padding:10px 14px;border-radius:6px;border-left:4px solid var(--teal);font-size:13px;animation:tin .25s;max-width:320px}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="title">
+  <div class="stars"></div>
+  <div class="tbox">
+    <div class="logo">HELPDESK<br>HERO<small>AN IT CAREER SIM</small></div>
+    <p>You just got hired as the IT intern at <b>Nimbus Bakery Co.</b> Take real-world style tickets, fix them on a simulated company network (directory, servers, DNS, DHCP, printers, email security, logs), and climb through 8 ranks from <b>Intern</b> to <b>Cybersecurity Analyst</b>.</p>
+    <p class="muted" style="font-size:13px">It's a safe place to make mistakes. The grader checks the actual state of the lab, not just your clicks.</p>
+    <div id="tview"></div>
+    <div id="tbtns"></div>
+  </div>
+</div>
+
+<div id="office" class="hidden">
+  <canvas id="cv" width="640" height="352"></canvas>
+  <div id="hud"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="talk" class="hidden"></div>
+  <div id="keys">WASD / ARROWS move · E interact · TAB computer</div>
+</div>
+
+<div id="desk" class="hidden">
+  <div id="icons"></div>
+  <div id="wins"></div>
+  <div id="bar"></div>
+</div>
+
+<div id="guide" class="hidden"></div>
+<div id="modal" class="hidden"></div>
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   HELPDESK HERO — an original IT career simulator
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yes=()=>({ok:true}), no=m=>({ok:false,msg:m});
+const SAVE_KEY='helpdesk-hero-v1';
+
+const RANKS=[
+ {name:'Intern',track:'Chapters 1–3',xp:0},
+ {name:'IT Support I',track:'Level 1 Support',xp:35},
+ {name:'IT Support II',track:'Level 2 Support',xp:95},
+ {name:'IT Support III',track:'Level 3 Support',xp:170},
+ {name:'Junior Systems Administrator',track:'Servers track',xp:260},
+ {name:'Junior Network Engineer',track:'Network track',xp:370},
+ {name:'Junior Cybersecurity Analyst',track:'Security track',xp:490},
+ {name:'Cybersecurity Analyst',track:'Every ticket resolved',xp:650},
+];
+const PRI={1:{n:'Critical',m:60},2:{n:'High',m:240},3:{n:'Medium',m:480},4:{n:'Low',m:960}};
+const rankOf=xp=>RANKS.reduce((r,x,i)=>xp>=x.xp?i:r,0);
+
+const OUS=['Executives','Finance','HR','IT','Kitchen Ops','Marketing','Sales','Service Accounts','Disabled Users'];
+const GROUPS=['Domain Users','Domain Admins','IT-Staff','Sales-Staff','Marketing-Staff','HR-Staff','Finance-Staff','Kitchen-Staff','Payroll-Share','VPN-Users','Backup-Operators'];
+
+/* ---------------- world (the simulated company network) ---------------- */
+function U(sam,name,title,ou,groups,extra={}){return Object.assign({sam,name,title,ou,enabled:true,locked:false,mustChange:false,pwReset:false,deleted:false,mfa:sam.startsWith('svc.')?[]:[{m:'Authenticator app',dev:'Work phone'}],mfaOff:false,tap:null,groups:['Domain Users',...groups],phone:'x'+(2000+Math.floor(Math.random()*800))},extra)}
+function baseWorld(){
+ const w={flags:{},users:[
+  U('hmorgan','Helen Morgan','Chief Financial Officer','Executives',['Finance-Staff','Payroll-Share','VPN-Users'],{phone:'x1001 · mobile 555-0142'}),
+  U('radmin','Rosa Alvarez','Systems Administrator','IT',['IT-Staff','Domain Admins','VPN-Users'],{phone:'x2001'}),
+  U('wbrenner','Walt Brenner','Accountant','Finance',['Finance-Staff','VPN-Users']),
+  U('nkapoor','Nina Kapoor','Payroll Specialist','Finance',['Finance-Staff','Payroll-Share']),
+  U('dokoye','Dana Okoye','HR Manager','HR',['HR-Staff','Payroll-Share']),
+  U('sliu','Sam Liu','HR Generalist','HR',['HR-Staff','Payroll-Share']),
+  U('lfischer','Lena Fischer','HR Assistant','HR',['HR-Staff']),
+  U('gcho','Gina Cho','Bakery Ops Supervisor','Kitchen Ops',['Kitchen-Staff']),
+  U('bfranco','Ben Franco','Head Baker','Kitchen Ops',['Kitchen-Staff']),
+  U('jwhite','June White','Marketing Lead','Marketing',['Marketing-Staff']),
+  U('treyes','Tom Reyes','Social Media Coordinator','Marketing',['Marketing-Staff']),
+  U('psingh','Priya Singh','Sales Representative','Sales',['Sales-Staff','VPN-Users']),
+  U('mdiaz','Marco Diaz','Account Manager','Sales',['Sales-Staff']),
+  U('kpark','Kyle Park','Sales Intern','Sales',['Sales-Staff']),
+  U('svc.backup','Backup Service','Service account — nightly backups','Service Accounts',['Backup-Operators'],{phone:'—'}),
+  U('svc.print','Print Service','Service account — print server','Service Accounts',[],{phone:'—'}),
+ ],
+ services:[
+  {id:'adds',name:'Active Directory Domain Services',host:'DC01',running:true},
+  {id:'dns',name:'DNS Server',host:'DC01',running:true},
+  {id:'dhcp',name:'DHCP Server',host:'DC01',running:true},
+  {id:'spooler',name:'Print Spooler',host:'PRINT01',running:true},
+ ],
+ printers:[
+  {id:'PRN-FRONT',loc:'Front office',online:true,jobs:[]},
+  {id:'PRN-KITCHEN',loc:'Kitchen — order tickets',online:true,jobs:[]},
+  {id:'PRN-FLOOR2',loc:'Upstairs',online:true,jobs:[]},
+ ],
+ dns:[{name:'dc01',ip:'10.0.0.10'},{name:'web01',ip:'10.0.0.25'},{name:'print01',ip:'10.0.0.30'},{name:'mail',ip:'10.0.0.40'},{name:'intranet',ip:'10.0.0.25'}],
+ dhcp:{start:100,end:150,leases:[]},
+ firewall:[],
+ mail:[],blocked:[],
+ events:[],
+ computers:[
+  {name:'LT-JWHITE-02',user:'jwhite',os:'Windows 11 Pro · Lenovo T14',seen:'Today 8:57 AM',keys:[{id:'4F2A91C3-77D0-4B1E',date:'2026-11-02',pw:'418770-092356-601843-227591-530167-774983-185042-649301'},{id:'4F2A91C8-77D0-4B1E',date:'2026-03-15',pw:'092311-776540-318826-905174-261358-447019-830652-113987'}]},
+  {name:'LT-JWHITE-01',user:'jwhite',os:'Windows 10 Pro · retired',seen:'2026-03-14',keys:[{id:'4F2A91C3-77D0-4B1F',date:'2024-06-20',pw:'530021-184467-920315-662084-071539-348826-215570-806143'}]},
+  {name:'LT-TREYES-01',user:'treyes',os:'Windows 11 Pro · Dell 5440',seen:'Today 8:41 AM',keys:[{id:'B07C33E1-1A9F-4E62',date:'2026-07-09',pw:'774102-358816-049263-911574-602238-185590-437761-290045'}]},
+  {name:'LT-MDIAZ-03',user:'mdiaz',os:'Windows 11 Pro · Lenovo X1',seen:'Today 9:02 AM',keys:[{id:'9D44E0A2-5C17-4B88',date:'2026-05-30',pw:'216659-904417-583302-170248-765521-039984-842216-357708'}]},
+  {name:'WS-HELP01',user:'helpdesk',os:'Windows 11 Enterprise',seen:'Now',keys:[{id:'1E8F6B27-0D3C-4A55',date:'2025-12-01',pw:'665104-271839-410086-958827-133690-582214-097365-724418'}]},
+ ],
+ mailboxes:[
+  {addr:'orders@nimbusbakery.com',name:'Customer Orders',full:['gcho'],sendAs:['gcho']},
+  {addr:'info@nimbusbakery.com',name:'General enquiries',full:['jwhite','mdiaz'],sendAs:['jwhite']},
+  {addr:'payroll@nimbusbakery.com',name:'Payroll team',full:['nkapoor','dokoye'],sendAs:['nkapoor']},
+ ],
+ storage:{cap:1600,debug:false,items:[
+  {p:'D:\\Shares\\Finance',k:'share',gb:310},{p:'D:\\Shares\\Marketing',k:'share',gb:420},{p:'D:\\Shares\\HR',k:'share',gb:140},{p:'D:\\Shares\\Kitchen',k:'share',gb:95},
+  {p:'D:\\Apps\\Inventory\\logs\\debug.log',k:'log',gb:12},{p:'D:\\Temp\\installers',k:'temp',gb:38}]},
+ backup:{job:'Nightly FILE01 → NAS01',acct:'svc.backup',cred:'(saved)',last:'Success',when:'Today 1:00 AM',err:''},
+ updates:['DC01','FILE01','WEB01','PRINT01'].map(s=>({s,pending:[],installed:[{kb:'KB5048667',t:'2026-11 Cumulative Update',sev:'Critical'}],reboot:''})),
+ ports:[['WS-HELP01 (your PC)',10],['WS-RECEPTION',10],['PRN-FRONT',20],['AP-LOBBY (guest Wi-Fi access point)',30],['WS-JWHITE',12],['WS-TREYES',12],['PRN-FLOOR2',20],['',1],['WS-MDIAZ',10],['WS-PSINGH',10],['PRN-KITCHEN',20],['TABLET-DOCK-KITCHEN',10],['',1],['',1],['WS-KPARK',12],['',1],['AP-UPSTAIRS (staff Wi-Fi)',12],['',1],['',1],['',1],['',1],['',1],['',1],['UPLINK → CORE-RTR01','trunk']].map(([dev,vlan],i)=>({port:'Gi1/0/'+(i+1),dev,vlan})),
+ acl:[{id:1,from:'Staff (VLAN 10, 12)',to:'Servers (10.0.0.0/24)',act:'Allow',on:true,note:''},{id:2,from:'Staff (VLAN 10, 12)',to:'Internet',act:'Allow',on:true,note:''},{id:3,from:'Printers (VLAN 20)',to:'PRINT01 (10.0.0.30)',act:'Allow',on:true,note:''},{id:4,from:'Guest Wi-Fi (VLAN 30)',to:'Internet',act:'Allow',on:true,note:'Guests: internet only'},{id:5,from:'Guest Wi-Fi (VLAN 30)',to:'Staff (VLAN 10, 12)',act:'Deny',on:true,note:''},{id:7,from:'Guest Wi-Fi (VLAN 30)',to:'Printers (VLAN 20)',act:'Deny',on:true,note:''},{id:8,from:'Printers (VLAN 20)',to:'Internet',act:'Deny',on:true,note:'Printers never need the internet'},{id:9,from:'Any',to:'Any',act:'Deny',on:true,note:'Default: block everything else'}],
+ dhcp2:{name:'Upstairs Staff',net:'10.0.2.0/24',range:'10.0.2.100 – 10.0.2.200',router:'10.0.2.1',dns:'10.0.0.10'},
+ edr:{alert:false,isolated:false,quar:false,fp:false},
+ };
+ for(let i=100;i<130;i++)w.dhcp.leases.push({ip:'10.0.1.'+i,host:'WS-'+(300+i),expired:false});
+ const names=['psingh','mdiaz','jwhite','dokoye','gcho','treyes','sliu','nkapoor','radmin','bfranco'];
+ for(let i=0;i<26;i++){const n=names[i%names.length],h=7+Math.floor(i/3),m=(i*7)%60;
+  w.events.push({t:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String((i*13)%60).padStart(2,'0')}`,id:i%5===4?4634:4624,acct:n,ip:'10.0.1.'+(100+i%30),res:i%5===4?'Logoff':'Success'});}
+ w.events.push({t:'08:41:10',id:4625,acct:'mdiaz',ip:'10.0.1.112',res:'Failure — bad password'});
+ return w;
+}
+const usr=(w,sam)=>w.users.find(x=>x.sam===sam);
+const live=w=>w.users.filter(x=>!x.deleted);
+const members=(w,g)=>live(w).filter(x=>x.groups.includes(g));
+const diskUsed=w=>w.storage.items.filter(i=>!i.gone).reduce((a,i)=>a+i.gb,0);
+const diskFree=w=>Math.round((w.storage.cap-diskUsed(w))/w.storage.cap*100);
+const leasesFree=w=>(w.dhcp.end-w.dhcp.start+1)-w.dhcp.leases.length;
+
+/* ---------------- tickets ---------------- */
+const TICKETS=[
+{id:101,rank:0,pts:10,title:'Unlock a locked account',from:'Priya Singh, Sales Representative',
+ body:'Priya typed the wrong password too many times right before a client call. Now her account is locked. <mark>Unlock the account in Directory Manager.</mark>',
+ apps:['dir'],
+ setup:w=>{usr(w,'psingh').locked=true;w.events.push({t:'09:02:11',id:4740,acct:'psingh',ip:'10.0.1.104',res:'Account locked out'})},
+ check:w=>{const p=usr(w,'psingh');if(!p||p.deleted)return no("Priya's account is gone! Restore it from the Recycle Bin.");if(p.locked)return no('The grader checked your server: Priya Singh is still locked out.');if(!p.enabled)return no('She is unlocked, but the account is now <b>disabled</b>, so she still cannot sign in.');return yes()},
+ sop:{intro:'Lockouts are the most common ticket. After a few bad guesses, the password policy locks the account to slow down attackers who are guessing passwords.',
+  before:['You have ticket #101 open and you clicked <b>Start work</b>.','You are signed in to DC01 as <code>NIMBUS\\helpdesk</code>.'],
+  steps:[['Find the user','Open <b>Directory Manager</b>, pick the <b>Sales</b> OU, and click Priya Singh.',w=>w.flags.viewed_psingh],
+   ['Open Properties','Double-click her, or select her and click <b>Properties</b>.',w=>w.flags.props_psingh],
+   ['Unlock the account','On the <b>Account</b> tab, tick <b>Unlock account</b>, then click <b>Apply</b>.',w=>!usr(w,'psingh').locked],
+   ['Resolve','Go back to Tickets and click <b>Resolve</b>. The grader checks the real account state.',null]]}},
+
+{id:102,rank:0,pts:10,title:'Reset a user password',from:'Marco Diaz, Account Manager',
+ body:'"I came back from vacation and my password is just… gone from my brain." Reset Marco\'s password. <mark>Make sure Marco is the only person who knows his final password.</mark>',
+ apps:['dir'],
+ setup:w=>{},
+ check:w=>{const p=usr(w,'mdiaz');if(!p||p.deleted)return no('Marco\'s account is missing.');if(!p.pwReset)return no('The grader checked: Marco\'s password was not reset.');if(!p.mustChange)return no('You reset it, but now <b>you</b> know Marco\'s password. Set <b>User must change password at next logon</b> so only he knows the final one.');if(p.locked||!p.enabled)return no('Marco still cannot sign in. Check that the account is unlocked and enabled.');return yes()},
+ sop:{intro:'"I forgot my password." Here is how to fix it so the person ends up with a password only they know.',
+  before:['You have ticket #102 open and you clicked <b>Start work</b>.'],
+  steps:[['Find the user','Directory Manager → <b>Sales</b> OU → Marco Diaz.',w=>w.flags.viewed_mdiaz],
+   ['Open Reset Password','Open Properties → <b>Account</b> tab → <b>Reset password…</b>',w=>w.flags.resetopen_mdiaz],
+   ['Set a temporary password','Type a temporary password (8+ characters with a number) and confirm it.',w=>usr(w,'mdiaz').pwReset],
+   ['Force a change at next logon','Keep <b>User must change password at next logon</b> ticked. Then Marco picks his own private password.',w=>usr(w,'mdiaz').pwReset&&usr(w,'mdiaz').mustChange],
+   ['Unlock if needed','A forgotten password and a locked account often come together. Check the Account tab.',null]]}},
+
+{id:103,rank:0,pts:15,title:'Offboard a departed employee (disable, not delete)',from:'Dana Okoye, HR Manager',
+ body:'Walt Brenner (Finance) left yesterday. Remove his access today. Legal needs his account and mailbox kept for 90 days. <mark>Disable the account, remove it from every group except Domain Users, and move it to the Disabled Users OU.</mark>',
+ apps:['dir'],
+ setup:w=>{},
+ check:w=>{const p=usr(w,'wbrenner');if(!p)return no('Walt\'s account is missing.');if(p.deleted)return no('You <b>deleted</b> the account. Legal needed it kept for 90 days! Restore it from the <b>Recycle Bin</b>, then disable it instead.');if(p.enabled)return no('Walt\'s account is still <b>enabled</b>. He could still sign in from home.');const extra=p.groups.filter(g=>g!=='Domain Users');if(extra.length)return no('Walt is still in: <b>'+extra.join(', ')+'</b>. Remove every group except Domain Users.');if(p.ou!=='Disabled Users')return no('Disabled, but still in the <b>'+esc(p.ou)+'</b> OU. Move it to <b>Disabled Users</b>.');return yes()},
+ sop:{intro:'When someone leaves, cut off their access but keep the account so their files and mailbox can be reviewed. If you delete it, that history is gone.',
+  before:['HR confirmed the leave date in writing. Always get that confirmation first.'],
+  steps:[['Find Walt','Directory Manager → <b>Finance</b> → Walt Brenner → Properties.',w=>w.flags.props_wbrenner],
+   ['Disable the account','<b>Account</b> tab → tick <b>Account is disabled</b> → Apply.',w=>!usr(w,'wbrenner').enabled],
+   ['Strip group memberships','<b>Member Of</b> tab → remove everything except Domain Users (Finance-Staff, VPN-Users…).',w=>usr(w,'wbrenner').groups.length===1],
+   ['Move to Disabled Users','<b>General</b> tab → Move to OU → <b>Disabled Users</b>.',w=>usr(w,'wbrenner').ou==='Disabled Users'],
+   ['Never delete','Leave the Delete button alone. If you used it, restore Walt from the <b>Recycle Bin</b> node.',w=>!usr(w,'wbrenner').deleted]]}},
+
+{id:104,rank:1,pts:20,title:'Create an account for a new hire',from:'June White, Marketing Lead',
+ body:'Ana Okafor starts Monday as our <b>Marketing Coordinator</b>. She needs an account with the same access as the rest of Marketing. Naming rule: <mark>first initial + last name, all lowercase.</mark>',
+ apps:['dir'],
+ setup:w=>{},
+ check:w=>{const p=live(w).find(x=>x.sam==='aokafor');const near=live(w).find(x=>/okafor/i.test(x.name)&&x.sam!=='aokafor');
+  if(!p)return near?no('Found "'+esc(near.sam)+'". The naming rule is first initial + last name: <code>aokafor</code>.'):no('The grader cannot find an account for Ana Okafor.');
+  if(p.ou!=='Marketing')return no('Ana\'s account is in the <b>'+esc(p.ou)+'</b> OU. It belongs in <b>Marketing</b> so the right policies apply.');
+  if(!p.groups.includes('Marketing-Staff'))return no('Ana is not in <b>Marketing-Staff</b>, so she can\'t open the team\'s shared drive.');
+  if(p.groups.includes('Domain Admins'))return no('Whoa! A new marketing hire does not need <b>Domain Admins</b>. Least privilege!');
+  if(!p.mustChange)return no('Tick <b>User must change password at next logon</b>. Ana should pick her own password.');
+  if(!p.enabled)return no('The account is disabled.');return yes()},
+ sop:{intro:'Every new hire gets an account in the right OU, with the same groups as their team, and a temporary password they must change.',
+  before:['HR has sent the start date and job title.'],
+  steps:[['Go to the right OU','Directory Manager → <b>Marketing</b> OU → <b>New user</b>.',w=>w.flags.newuser],
+   ['Fill in the details','First: Ana · Last: Okafor · Username: <code>aokafor</code> · Title: Marketing Coordinator.',w=>live(w).some(x=>x.sam==='aokafor')],
+   ['Temporary password','Set a temp password and keep <b>must change at next logon</b> ticked.',w=>live(w).some(x=>x.sam==='aokafor'&&x.mustChange)],
+   ['Match the team\'s access','Properties → <b>Member Of</b> → add <b>Marketing-Staff</b>. Nothing more.',w=>live(w).some(x=>x.sam==='aokafor'&&x.groups.includes('Marketing-Staff'))]]}},
+
+{id:105,rank:1,pts:20,title:'Who can see payroll?',from:'Dana Okoye, HR Manager',
+ body:'Two things: (1) Our new HR Assistant <b>Lena Fischer</b> needs the payroll folder. (2) The auditor says <mark>someone outside HR/Finance is in Payroll-Share</mark>. Please fix both without removing anyone who should be there.',
+ apps:['dir'],
+ setup:w=>{usr(w,'kpark').groups.push('Payroll-Share')},
+ check:w=>{const m=members(w,'Payroll-Share').map(x=>x.sam);
+  if(m.includes('kpark'))return no('Kyle Park (Sales Intern) can still see everyone\'s salary.');
+  if(!m.includes('lfischer'))return no('Lena Fischer still cannot open the payroll folder.');
+  const need=['dokoye','sliu','nkapoor','hmorgan'].filter(s=>!m.includes(s));
+  if(need.length)return no('You removed people who need payroll: <b>'+need.map(s=>usr(w,s).name).join(', ')+'</b>.');
+  return yes()},
+ sop:{intro:'Access is granted through groups. To answer "who can see payroll", look at who is in the group, then remove anyone who doesn\'t need it. This is called least privilege.',
+  before:[],
+  steps:[['Open the group','Directory Manager → <b>Groups</b> → <b>Payroll-Share</b>.',w=>w.flags.grp_Payroll_Share],
+   ['Spot the outsider','Compare each member\'s title and OU. Who isn\'t HR, Finance or the CFO?',null],
+   ['Remove them','Click Remove next to the person who shouldn\'t be there.',w=>!members(w,'Payroll-Share').some(x=>x.sam==='kpark')],
+   ['Add the new HR assistant','Add <b>Lena Fischer</b> with the Add member box.',w=>members(w,'Payroll-Share').some(x=>x.sam==='lfischer')]]}},
+
+{id:106,rank:1,pts:20,title:'Nothing prints',from:'Gina Cho, Bakery Ops Supervisor',
+ body:'The kitchen printer stopped printing order tickets. I clicked Print about forty times. Nothing happens. <mark>We are writing croissant orders on flour bags.</mark>',
+ apps:['srv'],
+ setup:w=>{w.services.find(s=>s.id==='spooler').running=false;const p=w.printers.find(p=>p.id==='PRN-KITCHEN');p.online=false;
+  p.jobs=[{id:1,doc:'weekly_order_FINAL_v7.pdf',owner:'gcho',pages:999,stuck:true},{id:2,doc:'order-ticket-0915',owner:'gcho',pages:1},{id:3,doc:'order-ticket-0920',owner:'bfranco',pages:1}]},
+ check:w=>{const s=w.services.find(s=>s.id==='spooler'),p=w.printers.find(p=>p.id==='PRN-KITCHEN');
+  if(!s.running)return no('The <b>Print Spooler</b> service on PRINT01 is still stopped. Nothing can print without it.');
+  if(p.jobs.some(j=>j.stuck))return no('A stuck 999-page job is still blocking the kitchen queue.');
+  if(!p.online)return no('PRN-KITCHEN is still <b>Offline</b>.');return yes()},
+ sop:{intro:'Follow the print path one stop at a time: the service, then the queue, then the printer.',
+  before:[],
+  steps:[['Check the service','Server Manager → <b>Services</b>. Is <b>Print Spooler</b> running? Start it.',w=>w.services.find(s=>s.id==='spooler').running],
+   ['Check the queue','Server Manager → <b>Printers</b> → PRN-KITCHEN. Cancel the job that is stuck in error.',w=>!w.printers[1].jobs.some(j=>j.stuck)],
+   ['Bring the printer online','Click <b>Set online</b> on PRN-KITCHEN.',w=>w.printers[1].online],
+   ['Test it','Print a test page to prove it works before you close the ticket.',w=>w.flags.testpage]]}},
+
+{id:107,rank:2,pts:25,title:'The intranet is down for everyone',from:'June White, Marketing Lead',
+ body:'<code>intranet</code> won\'t load for anyone since this morning. The server team swears <b>WEB01</b> is up and healthy. <mark>Find out why the name isn\'t reaching the server.</mark>',
+ apps:['term','srv'],
+ setup:w=>{w.dns.find(r=>r.name==='intranet').ip='10.0.0.99'},
+ check:w=>{const r=w.dns.find(r=>r.name==='intranet');if(!r)return no('There is no DNS record for <b>intranet</b> any more!');if(r.ip!=='10.0.0.25')return no('The grader ran nslookup: intranet resolves to <b>'+esc(r.ip)+'</b>, and nothing answers there.');if(!w.services.find(s=>s.id==='dns').running)return no('The DNS Server service is stopped. Now no names work at all!');return yes()},
+ sop:{intro:'"It\'s always DNS." When a server is healthy but nobody can reach it by name, compare the name lookup with the server\'s real address.',
+  before:[],
+  steps:[['Look up the name','Terminal: <code>nslookup intranet</code>. Note the address.',w=>w.flags.ns_intranet],
+   ['Find the real server','Terminal: <code>ping web01</code>. Which IP actually answers?',w=>w.flags.ping_web01],
+   ['Fix the record','Server Manager → <b>DNS</b>. Change the <code>intranet</code> A record to WEB01\'s IP.',w=>w.dns.find(r=>r.name==='intranet')?.ip==='10.0.0.25'],
+   ['Flush and verify','<code>ipconfig /flushdns</code> then <code>ping intranet</code>.',w=>w.flags.ping_intranet_ok]]}},
+
+{id:108,rank:2,pts:25,title:'Verify, don\'t trust',from:'Front desk (phone call transcript)',
+ body:'<div class="card" style="background:#f8fafc"><b>Caller:</b> "This is Helen Morgan, the CFO. I\'m at the airport and locked out. I have a wire transfer due in 20 minutes! Reset my password and email it to <code>helen.morgan.cfo@gmail-secure.com</code>. My work phone is dead, so use this new number: 555-0199. Please hurry, or I\'ll talk to your manager."</div><mark>Decide what to do.</mark>',
+ apps:['dir'],choice:true,
+ setup:w=>{},
+ check:w=>{const c=w.flags.choice;if(!c)return no('Choose a response first.');if(c!=='c')return no('That response gave an unverified caller a working password. That\'s exactly how account takeovers happen.');return yes()},
+ choices:{a:['Reset the password and email it to the address she gave. She\'s the CFO, and it\'s urgent.','❌ You just emailed the CFO\'s password to an outside address. Urgency + authority + a new contact method are the three classic social-engineering flags.'],
+  b:['Reset it and read it to her on this call. She knew her job title and that she\'s traveling.','❌ Anyone can find a job title on LinkedIn. You haven\'t verified who is on the phone.'],
+  c:['Don\'t reset anything yet. Call Helen back on the number already in the directory, and report this call to Security.','✅ Correct. Verify through a channel <i>you</i> already trust. The real Helen answered her mobile: she\'s at her desk and never called.']},
+ sop:{intro:'Social engineers use pressure: urgency, authority, and "use this new contact method". Your job is to slow down and verify.',
+  before:[],
+  steps:[['Spot the red flags','Urgency, authority, a new phone number, an outside email address.',null],
+   ['Check the directory','Look up Helen Morgan in Directory Manager. Which phone number is on file?',w=>w.flags.viewed_hmorgan],
+   ['Choose your response','Pick the option that verifies identity through a trusted channel.',w=>w.flags.choice==='c']]}},
+
+{id:109,rank:2,pts:25,title:'New tablets say "No internet"',from:'Ben Franco, Head Baker',
+ body:'We got 4 new order tablets for the kitchen. They connect to Wi-Fi but say "No internet". The tablet settings show an IP of <code>169.254.x.x</code>. <mark>The old tablets were thrown away months ago.</mark>',
+ apps:['srv'],
+ setup:w=>{w.dhcp.leases=[];for(let i=100;i<=150;i++)w.dhcp.leases.push({ip:'10.0.1.'+i,host:i<120?'OLD-TABLET-'+(i-99):'WS-'+(300+i),expired:i<120})},
+ check:w=>{if(!w.services.find(s=>s.id==='dhcp').running)return no('The DHCP Server service is stopped. Now <i>nobody</i> gets an address.');if(leasesFree(w)<4)return no('The grader checked the scope: only <b>'+leasesFree(w)+'</b> free addresses. The 4 tablets still can\'t get an IP.');return yes()},
+ sop:{intro:'A 169.254.x.x address means the device asked DHCP for an IP and got no answer. Usually the scope is full, or the DHCP service is down.',
+  before:[],
+  steps:[['Check the service','Server Manager → Services: is DHCP Server running?',w=>w.flags.tab_services||w.flags.tab_dhcp],
+   ['Check the scope','Server Manager → <b>DHCP</b>. How many addresses are free?',w=>w.flags.tab_dhcp],
+   ['Reclaim stale leases','The old tablets are gone, but their leases still hold addresses. Remove the expired leases (or extend the scope range).',w=>leasesFree(w)>=4]]}},
+
+
+/* ---------- Level 3 · IT Support III ---------- */
+{id:113,rank:3,pts:30,pri:2,cat:'Identity & MFA',title:'Lost phone: can\'t approve sign-ins',from:'Marco Diaz, Account Manager',
+ body:'Marco is standing at your desk: "My phone fell in the fryer at the bakery. Now I can\'t approve the sign-in prompts, and I have a client demo at 2." <mark>Check it\'s really him, remove the lost phone from his account, and give him a way to sign in and set up his new phone.</mark>',
+ apps:['dir'],choice:true,
+ choices:{a:['He knows his employee ID and his birthday. That\'s enough, go ahead.','❌ Employee IDs and birthdays leak all the time (old payslips, social media). That isn\'t proof.'],
+  b:['Turn MFA off on his account for today so he can work.','❌ Never switch MFA off. That leaves the account protected by a password alone, which is exactly what attackers want.'],
+  c:['Compare his face with his staff badge photo, then confirm with his manager on a quick call. Then fix the account.','✅ Correct. You checked him in person against his badge and got a second confirmation from someone you trust.']},
+ setup:w=>{usr(w,'mdiaz').mfa=[{m:'Authenticator app',dev:'iPhone 13 (lost)'}]},
+ check:w=>{const u=usr(w,'mdiaz');if(w.flags.choice!=='c')return no('First check who you\'re talking to. Pick the right identity check in the ticket.');if(u.mfaOff)return no('MFA is <b>turned off</b> for Marco. Turn it back on. Removing the lost phone is enough.');if(u.mfa.some(x=>/lost/.test(x.dev)))return no('The lost iPhone is still registered. Whoever finds it could approve sign-ins.');if(!u.tap)return no('Marco has no way to sign in right now. Issue a <b>Temporary Access Pass</b> so he can set up his new phone.');return yes()},
+ thanks:'New phone set up in 2 minutes. Demo saved! 🙏',
+ sop:{intro:'MFA (multi-factor authentication) means a password alone isn\'t enough to sign in. When someone loses their MFA phone, remove the old phone and give them a one-time pass to set up the new one. Never turn MFA off.',before:[],
+  steps:[['Verify identity','Pick the identity check in the ticket that uses proof an attacker can\'t easily fake.',w=>w.flags.choice==='c',()=>ui.tSel!==113?'[data-a=tSel][data-v="113"]':null],
+   ['Open his account','<b>Directory Manager</b> → <b>Sales</b> → Marco Diaz → Properties.',w=>w.flags.props_mdiaz,()=>hlUser('mdiaz')],
+   ['Remove the lost phone','<b>Authentication</b> tab → Remove "iPhone 13 (lost)".',w=>!usr(w,'mdiaz').mfa.some(x=>/lost/.test(x.dev)),()=>hlUser('mdiaz','auth','[data-a=mfaRm][data-v="mdiaz"]')],
+   ['Issue a Temporary Access Pass','Click <b>Issue Temporary Access Pass</b>. It works once, for one hour, so Marco can set up his new phone.',w=>!!usr(w,'mdiaz').tap,()=>hlUser('mdiaz','auth','[data-a=tapIssue][data-v="mdiaz"]')]]}},
+
+{id:114,rank:3,pts:30,pri:2,cat:'Endpoint',title:'Laptop stuck on a BitLocker screen',from:'June White, Marketing Lead',
+ body:'June calls from her desk phone. After an update, her laptop restarted into a blue <b>BitLocker recovery</b> screen:<div class="card mono" style="background:#0b3d91;color:#fff;margin:8px 0;line-height:1.7">Enter the recovery key for this drive<br>Recovery key ID: 4F2A91C3-77D0-4B1E<br>Computer: LT-JWHITE-02</div><mark>Find the matching recovery key in the directory and read it to her.</mark>',
+ apps:['dir'],
+ setup:w=>{},
+ check:w=>{const k=w.computers[0].keys[0].pw;if(!w.flags.bitkey)return no('You haven\'t given June a key yet. Look under <b>Computers</b> in Directory Manager.');if(w.flags.bitkey!==k)return no('June typed that key in and the screen said <b>"Incorrect key"</b>. The <b>Key ID</b> and the <b>computer name</b> both have to match exactly.');return yes()},
+ thanks:'It booted! I thought I\'d lost my whole campaign deck.',
+ sop:{intro:'BitLocker encrypts the laptop\'s drive. If something changes (a BIOS or firmware update, a new motherboard), it asks for a 48-digit recovery key. Every laptop backs its key up to the directory. Match the Key ID exactly, because one laptop can have several keys.',
+  before:['Make sure the caller really is June. You know her voice, and the call comes from her desk phone.'],
+  steps:[['Open Computers','<b>Directory Manager</b> → <b>Computers</b>.',w=>w.flags.comps,()=>ui.dirOU!=='#computers'?'[data-a="dirOU"][data-v="#computers"]':null],
+   ['Pick her current laptop','Select <b>LT-JWHITE-02</b>, the computer name on her screen. (LT-JWHITE-01 is her old laptop.)',w=>w.flags.comp_LT_JWHITE_02,()=>ui.dirOU!=='#computers'?'[data-a="dirOU"][data-v="#computers"]':'[data-a=compSel][data-v="LT-JWHITE-02"]'],
+   ['Match the Key ID','Find the key whose ID is <code>4F2A91C3-77D0-4B1E</code> and click <b>Read this key to the caller</b>.',w=>w.flags.bitkey===w.computers[0].keys[0].pw,()=>ui.compSel==='LT-JWHITE-02'?'[data-a=bitUse][data-v="LT-JWHITE-02"][data-k="0"]':null]]}},
+
+{id:115,rank:3,pts:30,pri:3,cat:'Email',title:'Give a new hire access to the orders mailbox',from:'Gina Cho, Bakery Ops Supervisor',
+ body:'Ben is taking over customer orders from me next week. He needs to <b>read</b> the shared mailbox <code>orders@nimbusbakery.com</code> and <b>send replies as orders@</b>, not from his own address. <mark>Give Ben exactly that access, nothing more.</mark> I still need my access this week.',
+ apps:['mail'],
+ setup:w=>{},
+ check:w=>{const m=w.mailboxes[0],has=l=>l.includes('bfranco');
+  if(m.full.includes('grp:Domain Users')||m.sendAs.includes('grp:Domain Users'))return no('You gave <b>every employee</b> access to customer orders (names, addresses, allergy notes). Remove Domain Users.');
+  const extra=[...new Set([...m.full,...m.sendAs])].filter(x=>x!=='gcho'&&x!=='bfranco');if(extra.length)return no('Only Ben was asked for. Remove: <b>'+extra.map(x=>x.startsWith('grp:')?esc(x.slice(4))+' (group)':esc(usr(w,x).name)).join(', ')+'</b>.');
+  if(!has(m.full))return no('Ben still can\'t open the orders mailbox. Give him <b>Full Access</b>.');
+  if(!has(m.sendAs))return no('Ben can read orders, but his replies will come from his own address. Give him <b>Send As</b>.');
+  if(!m.full.includes('gcho'))return no('You removed Gina, and she still needs access this week.');return yes()},
+ thanks:'Ben replied to his first order as orders@. Perfect, thanks!',
+ sop:{intro:'A shared mailbox is one inbox a whole team works from. <b>Full Access</b> lets someone open and read it. <b>Send As</b> lets them send mail that comes from the shared address. Give each person only what they need.',before:['Gina is the mailbox owner, so her request counts as approval.'],
+  steps:[['Open Mailboxes','<b>Mail Security</b> → <b>Mailboxes</b> tab.',w=>w.flags.mbx,()=>ui.mailTab!=='mbx'?'[data-a=mailTab][data-v=mbx]':null],
+   ['Select the shared mailbox','Click <b>orders@nimbusbakery.com</b>.',w=>w.flags.mbx0,()=>ui.mailTab!=='mbx'?'[data-a=mailTab][data-v=mbx]':ui.mbxSel!==0?'[data-a=mbxSel][data-v="0"]':null],
+   ['Grant Full Access','Under <b>Full Access</b>, add <b>Ben Franco</b>.',w=>w.mailboxes[0].full.includes('bfranco'),()=>ui.mbxSel===0?'#mbx-full-add,[data-a=mbxAdd][data-v=full]':null],
+   ['Grant Send As','Under <b>Send As</b>, add <b>Ben Franco</b>.',w=>w.mailboxes[0].sendAs.includes('bfranco'),()=>ui.mbxSel===0?'#mbx-sendAs-add,[data-a=mbxAdd][data-v=sendAs]':null]]}},
+
+/* ---------- Level 4 · Junior Systems Administrator ---------- */
+{id:116,rank:4,pts:35,pri:1,cat:'Servers',title:'FILE01 is out of disk space',from:'Monitoring alert',
+ body:'⚠ <b>FILE01 drive D: is 98% full.</b> People are getting "There is not enough space on the disk" when they save to the shared drives. <mark>Free up space safely and stop it happening again.</mark> The shared folders hold the company\'s live work, so don\'t remove them.',
+ apps:['srv'],
+ setup:w=>{const s=w.storage;s.debug=true;s.items.find(i=>i.k==='log').gb=560},
+ check:w=>{const s=w.storage,gone=s.items.filter(i=>i.gone&&i.k==='share');if(gone.length)return no('You removed <b>'+gone.map(i=>esc(i.p)).join(', ')+'</b>, a live shared folder people were working in! Restore it.');const f=diskFree(w);if(f<20)return no('D: still only has <b>'+f+'%</b> free. Find what is using the space.');if(s.debug)return no('There\'s space for now, but <b>debug logging</b> is still on. The log will fill the disk again in about 3 days.');return yes()},
+ thanks:'Saving works again. Finance can finally close the month!',
+ sop:{intro:'When a disk fills up, find out <i>what</i> filled it before you delete anything. Often it\'s a log file or an old backup, not real work, and the fix is to stop whatever is writing it.',before:[],
+  steps:[['Open Storage','<b>Server Manager</b> → <b>Storage</b> tab.',w=>w.flags.tab_storage,()=>ui.smTab!=='storage'?'[data-a=smTab][data-v=storage]':null],
+   ['Find the space hog','Look at the biggest item. Is it work data, or something a program keeps writing?',null],
+   ['Stop the cause','Someone left the inventory app on <b>Debug</b> logging after a fix. Set it back to <b>Normal</b>.',w=>!w.storage.debug,()=>ui.smTab!=='storage'?'[data-a=smTab][data-v=storage]':'[data-a=stDebug]'],
+   ['Clear the old log','<b>Archive</b> the huge debug.log to cold storage. That\'s safer than deleting it, in case the vendor asks for it.',w=>!!w.storage.items.find(i=>i.k==='log').gone,()=>ui.smTab!=='storage'?'[data-a=smTab][data-v=storage]':`[data-a=stArch][data-v="${W().storage.items.findIndex(i=>i.k==='log')}"]`]]}},
+
+{id:117,rank:4,pts:35,pri:2,cat:'Servers',title:'Last night\'s backup failed',from:'Backup report (automated)',
+ body:'❌ <b>Job "Nightly FILE01 → NAS01" failed</b> at 1:00 AM.<br>Error: <code>Logon failure: the password for svc.backup has expired.</code><br><mark>Get the backup working again and prove it with a successful run.</mark>',
+ apps:['srv','dir'],
+ setup:w=>{const u=usr(w,'svc.backup');u.pwExpired=true;w.backup.last='Failed';w.backup.when='Today 1:00 AM';w.backup.err='Logon failure: the password for svc.backup has expired.';w.events.push({t:'01:00:04',id:4625,acct:'svc.backup',ip:'10.0.0.50',res:'Failure — password expired'})},
+ check:w=>{const b=w.backup,u=usr(w,'svc.backup');if(!u.enabled)return no('svc.backup is disabled, so the backup can\'t sign in.');if(b.last!=='Success')return no('The backup job hasn\'t had a successful run yet. Fix the account, update the job\'s saved password, then click <b>Run now</b>.'+(b.err?'<br>Last error: <code>'+esc(b.err)+'</code>':''));return yes()},
+ thanks:'Rosa: backup is green again. Nice. A backup you never test isn\'t really a backup.',
+ sop:{intro:'Service accounts are accounts that programs use, not people. When the password changes, every program that uses it has to be updated too, or it breaks.',before:[],
+  steps:[['Reset the service account password','<b>Directory Manager</b> → <b>Service Accounts</b> → Backup Service → <b>Account</b> tab → <b>Reset password…</b>. Write the new password down, because you need it in step 3.',w=>!usr(w,'svc.backup').pwExpired,()=>hlUser('svc.backup','account','[data-a=resetOpen][data-v="svc.backup"]')],
+   ['Untick "must change"','A program can\'t change its own password. Make sure <b>User must change password at next logon</b> is <b>not</b> ticked on the <b>Account</b> tab, then Apply.',w=>!usr(w,'svc.backup').pwExpired&&!usr(w,'svc.backup').mustChange,()=>hlUser('svc.backup','account','[data-a=pApply][data-v="svc.backup"]')],
+   ['Update the job','<b>Server Manager</b> → <b>Backups</b> tab. Type the new password into the job\'s saved credentials and click <b>Save credentials</b>.',w=>w.backup.cred===usr(w,'svc.backup').pw,()=>ui.smTab!=='backups'?'[data-a=smTab][data-v=backups]':'#bk-pw,[data-a=bkSave]'],
+   ['Test it','Click <b>Run now</b> and check that it succeeds.',w=>w.backup.last==='Success',()=>ui.smTab!=='backups'?'[data-a=smTab][data-v=backups]':'[data-a=bkRun]']]}},
+
+{id:118,rank:4,pts:40,pri:2,cat:'Servers',title:'Patch Tuesday: critical security update',from:'Rosa Alvarez, Systems Administrator',
+ body:'Microsoft released a <b>critical</b> security update this month (KB5051987). It fixes a bug that lets attackers run code on our servers. <mark>Install it on all four servers today</mark>, but people work until 6 PM, so <b>no restarts during business hours</b>. Our maintenance window is 7 PM tonight. Leave optional <i>preview</i> updates for the test lab.',
+ apps:['srv'],
+ setup:w=>{w.updates.forEach(s=>{s.pending=[{kb:'KB5051987',t:'2026-12 Cumulative Update (security)',sev:'Critical'},{kb:'KB5052011',t:'.NET 10.0 Preview update',sev:'Preview'}];s.installed=[];s.reboot=''})},
+ check:w=>{const now=w.updates.filter(s=>s.reboot==='now');if(now.length)return no('You restarted <b>'+now.map(s=>s.s).join(', ')+'</b> in the middle of the working day, and people lost unsaved work. Click <b>↺ Restart lab</b> and schedule the restarts for the maintenance window instead.');
+  const prev=w.updates.filter(s=>s.installed.some(k=>k.sev==='Preview'));if(prev.length)return no('You installed a <b>preview</b> update on live servers ('+prev.map(s=>s.s).join(', ')+'). Previews are for test machines. Uninstall it.');
+  const miss=w.updates.filter(s=>!s.installed.some(k=>k.sev==='Critical'));if(miss.length)return no('The critical update isn\'t installed on: <b>'+miss.map(s=>s.s).join(', ')+'</b>.');
+  const nr=w.updates.filter(s=>s.reboot!=='scheduled');if(nr.length)return no('The update only takes effect after a restart. Schedule one for 7 PM on: <b>'+nr.map(s=>s.s).join(', ')+'</b>.');return yes()},
+ thanks:'Rosa: all four patched, restarts lined up for tonight. Zero complaints. That\'s how it\'s done.',
+ sop:{intro:'Patching closes security holes, but restarting servers interrupts people. Install during the day, restart in the maintenance window, and keep preview updates off live systems.',before:[],
+  steps:[['Open Updates','<b>Server Manager</b> → <b>Updates</b> tab.',w=>w.flags.tab_updates,()=>ui.smTab!=='updates'?'[data-a=smTab][data-v=updates]':null],
+   ['Install the critical update everywhere','Click <b>Install</b> on <b>KB5051987 (Critical)</b> for DC01, FILE01, WEB01 and PRINT01. Skip the Preview one.',w=>w.updates.every(s=>s.installed.some(k=>k.sev==='Critical')),()=>{if(ui.smTab!=='updates')return'[data-a=smTab][data-v=updates]';const i=W().updates.findIndex(s=>!s.installed.some(k=>k.sev==='Critical'));return i<0?null:`[data-a=updInst][data-v="${i}"][data-k="KB5051987"]`}],
+   ['Schedule the restarts','On each server, click <b>Schedule restart 7:00 PM</b>, not Restart now.',w=>w.updates.every(s=>s.reboot==='scheduled'),()=>{if(ui.smTab!=='updates')return'[data-a=smTab][data-v=updates]';const i=W().updates.findIndex(s=>s.reboot!=='scheduled');return i<0?null:`[data-a=updSched][data-v="${i}"]`}]]}},
+
+/* ---------- Level 5 · Junior Network Engineer ---------- */
+{id:119,rank:5,pts:40,pri:3,cat:'Network',title:'The new upstairs printer won\'t print',from:'June White, Marketing Lead',
+ body:'Facilities plugged the new printer <b>PRN-UPSTAIRS2</b> into wall jack 14 next to my desk. Its screen shows the address <code>10.0.30.57</code> and nobody can print to it. <mark>Get it onto the right network.</mark>',
+ apps:['net','term'],
+ setup:w=>{w.ports[13].dev='PRN-UPSTAIRS2 (new printer)';w.ports[13].vlan=30;w.dns.push({name:'prn-upstairs2',ip:'10.0.20.45'})},
+ check:w=>{const base=baseWorld().ports;const ch=w.ports.filter((p,i)=>i!==13&&p.vlan!==base[i].vlan);if(ch.length)return no('You also changed <b>'+ch.map(p=>p.port+' ('+(p.dev||'empty')+')').join(', ')+'</b>. That device is now on the wrong network. Put it back.');if(w.ports[13].vlan!==20)return no('Port Gi1/0/14 is on VLAN '+w.ports[13].vlan+'. The print server can\'t reach the printer there.');return yes()},
+ thanks:'Printed my first poster on it. Thank you!',
+ sop:{intro:'A switch splits the network into <b>VLANs</b> (virtual networks). Each wall port belongs to one. If a device lands on the wrong VLAN, it gets the wrong address range and can\'t reach the servers it needs. <code>10.0.30.x</code> is the guest Wi-Fi range.',before:[],
+  steps:[['Open the switch','<b>Network Console</b> → <b>Switch ports</b> tab.',w=>w.flags.tab_ports,()=>ui.netTab&&ui.netTab!=='ports'?'[data-a=netTab][data-v=ports]':null],
+   ['Find the printer\'s port','Find the port with PRN-UPSTAIRS2 on it and check its VLAN. Printers belong on VLAN 20.',null],
+   ['Move it to the printer VLAN','Set <b>Gi1/0/14</b> to <b>20 – Printers</b> and click Save. Leave the other ports alone.',w=>w.ports[13].vlan===20,()=>(ui.netTab||'ports')==='ports'?'#port-13,[data-a=portSave][data-v="13"]':'[data-a=netTab][data-v=ports]'],
+   ['Test it','<b>Terminal</b>: <code>ping prn-upstairs2</code>',w=>w.flags['ping_prn-upstairs2_ok'],()=>'#term-in']]}},
+
+{id:120,rank:5,pts:40,pri:2,cat:'Network security',title:'Pen test: guests can reach our servers',from:'External penetration test report',
+ body:'Finding #3 (High): <i>"From the Guest Wi-Fi we could reach the file server and the domain controller."</i> <mark>Close the hole without breaking guest internet or staff access.</mark>',
+ apps:['net'],
+ setup:w=>{w.acl.splice(5,0,{id:6,from:'Guest Wi-Fi (VLAN 30)',to:'Servers (10.0.0.0/24)',act:'Allow',on:true,note:'TEMP for vendor demo, May 2025. Remove after!'})},
+ check:w=>{const r=id=>w.acl.find(x=>x.id===id);if(r(6)&&r(6).on)return no('Guests can still reach the servers. Rule <b>#6</b> allows it.');const need=[[1,'staff → servers'],[2,'staff → internet'],[3,'printers → print server'],[4,'guest → internet'],[5,'blocking guests from staff PCs'],[9,'the default deny']].filter(([id])=>!r(id)||!r(id).on);if(need.length)return no('You also turned off: <b>'+need.map(x=>x[1]).join(', ')+'</b>. Put it back.');return yes()},
+ thanks:'Pen testers re-ran the check: guest network can only reach the internet now. Finding closed.',
+ sop:{intro:'Firewall rules between networks are checked from the top down, and the first match wins. "Temporary" rules are a classic security hole, because people forget to remove them.',before:[],
+  steps:[['Open the rules','<b>Network Console</b> → <b>VLAN firewall</b> tab.',w=>w.flags.tab_acl,()=>(ui.netTab||'ports')!=='acl'?'[data-a=netTab][data-v=acl]':null],
+   ['Find the bad rule','Look for a rule that lets <b>Guest Wi-Fi</b> reach <b>Servers</b>, and read its note.',null],
+   ['Remove it','Click <b>Delete</b> (or Disable) on that rule only.',w=>!w.acl.some(x=>x.id===6&&x.on),()=>(ui.netTab||'ports')!=='acl'?'[data-a=netTab][data-v=acl]':'[data-a=aclDel][data-v="6"]']]}},
+
+{id:121,rank:5,pts:40,pri:1,cat:'Network',title:'Upstairs can\'t reach anything',from:'Kyle Park, Sales Intern (for the whole upstairs team)',
+ body:'Since the router swap last night, <b>nobody upstairs</b> can open the intranet, email or any website. Laptops still get an IP like <code>10.0.2.143</code>, and we can still print to the upstairs printer on our own floor. <mark>Find the wrong setting.</mark>',
+ apps:['srv','term'],
+ setup:w=>{w.dhcp2.router='10.0.2.254'},
+ check:w=>{if(w.dhcp2.dns!=='10.0.0.10')return no('You changed the DNS server option. Upstairs now can\'t look up any names. Set it back to 10.0.0.10.');if(w.dhcp2.router!=='10.0.2.1')return no('Upstairs laptops still get <b>'+esc(w.dhcp2.router)+'</b> as their default gateway, and nothing answers there.');return yes()},
+ thanks:'Everything works upstairs again. The whole floor says thanks!',
+ sop:{intro:'The <b>default gateway</b> (router) is the door out of a network. Devices can talk to others on the same floor without it, but everything else (servers, internet) goes through it. If DHCP hands out the wrong gateway, only local traffic works.',before:[],
+  steps:[['Check the scope options','<b>Server Manager</b> → <b>DHCP</b> tab → look at the <b>Upstairs</b> scope: router (gateway) and DNS.',w=>w.flags.tab_dhcp,()=>ui.smTab!=='dhcp'?'[data-a=smTab][data-v=dhcp]':null],
+   ['Find the real router','<b>Terminal</b>: <code>ping 10.0.2.254</code> and <code>ping 10.0.2.1</code>. Which one answers?',w=>w.flags['pingip_10.0.2.1']&&w.flags['pingip_10.0.2.254'],()=>'#term-in'],
+   ['Fix the gateway','Set the Upstairs <b>003 Router</b> option to the address that answered, then click <b>Save options</b>.',w=>w.dhcp2.router==='10.0.2.1',()=>ui.smTab!=='dhcp'?'[data-a=smTab][data-v=dhcp]':'#dh2-router,[data-a=dh2Save]']]}},
+
+
+/* ---------- Level 6 · Junior Cybersecurity Analyst ---------- */
+{id:110,rank:6,pts:35,title:'Reported phishing emails',from:'Security inbox',
+ body:'Two emails were reported with the "Report Phish" button this morning. <mark>Investigate both.</mark> Block and purge the real phish, release anything that is legitimate, and secure any account that clicked the link.',
+ apps:['mail','dir'],
+ setup:w=>{w.mail=[
+  {id:0,from:'Nimbus Payroll',addr:'payroll@nimbusbakery-hr.com',reply:'refunds.desk@protonmail.com',spf:'FAIL',dkim:'none',subj:'ACTION REQUIRED: confirm your direct deposit by 5 PM',body:'Due to a system upgrade, all staff must re-confirm their bank details today or <b>miss this month\'s pay</b>.',linkText:'portal.nimbusbakery.com',linkReal:'http://nimbusbakery-hr.com/login.php',clicked:['treyes'],reported:'sliu',status:'quarantined',phish:true},
+  {id:1,from:'June White',addr:'jwhite@nimbusbakery.com',reply:'jwhite@nimbusbakery.com',spf:'PASS',dkim:'pass',subj:'Reminder: holiday cookie order form closes Friday',body:'Hi all! Please add your team\'s cookie orders on the intranet form by Friday. 🍪',linkText:'intranet/forms/cookies',linkReal:'https://intranet.nimbus.local/forms/cookies',clicked:[],reported:'kpark',status:'quarantined',phish:false}]},
+ check:w=>{if(w.blocked.includes('nimbusbakery.com'))return no('You blocked <b>nimbusbakery.com</b>, your own company\'s domain! Now nobody can email anyone.');
+  if(!w.blocked.includes('nimbusbakery-hr.com'))return no('The phishing domain is still not blocked.');
+  if(w.mail[0].status!=='purged')return no('The phish is blocked, but copies are still in 43 mailboxes. <b>Purge</b> it.');
+  if(w.mail[1].status!=='released')return no('June\'s cookie email is legit (SPF pass, internal link). <b>Release</b> it so people get it.');
+  const t=usr(w,'treyes');if(!t.pwReset||!t.mustChange)return no('Tom Reyes clicked the link and probably typed his password. Reset it and force a change at next logon.');return yes()},
+ sop:{intro:'Read the headers, not the display name. Phishers copy names and logos, but the real sending domain, SPF result and link target give them away.',
+  before:[],
+  steps:[['Inspect both messages','Mail Security: compare the <b>From address</b>, <b>Reply-To</b>, <b>SPF</b> and the <b>real link target</b>.',w=>w.flags.mail0&&w.flags.mail1],
+   ['Block the bad domain','Block the lookalike domain. Careful not to block your own domain!',w=>w.blocked.includes('nimbusbakery-hr.com')],
+   ['Purge it everywhere','Purge the phish from all mailboxes.',w=>w.mail[0]?.status==='purged'],
+   ['Release the legit one','Release the safe email from quarantine.',w=>w.mail[1]?.status==='released'],
+   ['Secure the clicker','Check "Clicked by" on the phish. That person (Tom Reyes, Marketing) needs a password reset in <b>Directory Manager</b> → <b>Account</b> tab → <b>Reset password…</b>, with a forced change at next logon.',w=>usr(w,'treyes').pwReset&&usr(w,'treyes').mustChange]]}},
+
+{id:111,rank:6,pts:40,title:'Alert: failed logon spike on DC01',from:'SIEM (automated alert)',
+ body:'Overnight, DC01 logged an unusual number of failed logons (event 4625). <mark>Investigate in Event Viewer and contain it.</mark> Find which account was targeted, from where, and whether the attacker got in.',
+ apps:['ev','dir','srv'],
+ setup:w=>{for(let i=0;i<38;i++)w.events.push({t:`03:${String(12+Math.floor(i/6)).padStart(2,'0')}:${String((i*9)%60).padStart(2,'0')}`,id:4625,acct:'svc.backup',ip:'185.220.101.47',res:'Failure — bad password'});
+  w.events.push({t:'03:19:44',id:4624,acct:'svc.backup',ip:'185.220.101.47',res:'Success'});
+  for(let i=0;i<3;i++)w.events.push({t:'03:2'+i+':0'+i,id:4625,acct:'administrator',ip:'185.220.101.47',res:'Failure — unknown user'})},
+ check:w=>{const s=usr(w,'svc.backup');if(!w.firewall.includes('185.220.101.47'))return no('The attacker\'s IP can still reach DC01. Add a firewall block.');if(s.enabled)return no('The attacker <b>logged in</b> as svc.backup at 03:19 (event 4624) and that account is still enabled.');if(!s.pwReset)return no('The attacker knows svc.backup\'s password. Reset it (and update the backup job later).');return yes()},
+ sop:{intro:'Lots of 4625 (failed logon) events followed by a 4624 (success) from the same IP is a brute-force attack that worked. Contain it: block the source, disable the account, rotate its password.',
+  before:[],
+  steps:[['Filter the log','Event Viewer: filter for <code>4625</code>. Which account? Which IP?',w=>w.flags.evfilter],
+   ['Did they get in?','Look for a <code>4624</code> success from the same IP right after the failures.',null],
+   ['Block the source','Server Manager → <b>Firewall</b> → block the attacker IP.',w=>w.firewall.includes('185.220.101.47')],
+   ['Disable the account','Directory Manager → <b>Service Accounts</b> → Backup Service → <b>Account</b> tab → tick <b>Account is disabled</b> → Apply.',w=>!usr(w,'svc.backup').enabled],
+   ['Rotate the password','Backup Service → <b>Account</b> tab → <b>Reset password…</b>. The attacker knows the old one.',w=>usr(w,'svc.backup').pwReset]]}},
+
+{id:112,rank:6,pts:40,title:'Audit: too many Domain Admins',from:'Internal Audit',
+ body:'Policy: only IT staff with the <b>Systems Administrator</b> title may be in <b>Domain Admins</b>. The audit found extras. <mark>Remove everyone who shouldn\'t be there, without locking IT out of the domain.</mark>',
+ apps:['dir'],
+ setup:w=>{['kpark','mdiaz','svc.print','gcho'].forEach(s=>usr(w,s).groups.push('Domain Admins'))},
+ check:w=>{const m=members(w,'Domain Admins').map(x=>x.sam);if(!m.includes('radmin'))return no('You removed Rosa, the only real Systems Administrator. <b>Nobody can administer the domain now!</b> Add her back.');const extra=m.filter(s=>s!=='radmin');if(extra.length)return no('Still in Domain Admins: <b>'+extra.map(s=>usr(w,s).name).join(', ')+'</b>.');return yes()},
+ sop:{intro:'Domain Admins can do anything to every computer and account. Every extra member is one more account an attacker could take over to own the whole company.',
+  before:[],
+  steps:[['Open the group','Directory Manager → Groups → <b>Domain Admins</b>.',w=>w.flags.grp_Domain_Admins],
+   ['Check each member\'s title','Only "Systems Administrator" in IT is allowed.',null],
+   ['Remove the extras','Sales, kitchen staff and service accounts all go.',w=>members(w,'Domain Admins').length===1&&members(w,'Domain Admins')[0].sam==='radmin'],
+   ['Don\'t lock yourself out','Make sure the real admin is still there.',w=>members(w,'Domain Admins').some(x=>x.sam==='radmin')]]}},
+{id:122,rank:6,pts:45,pri:1,cat:'Security incident',title:'Malware alert on a laptop',from:'Endpoint Security (automated alert)',
+ body:'🔴 <b>High severity:</b> suspicious PowerShell on <b>LT-TREYES-01</b> (Tom Reyes). A file from an email attachment started a hidden script that contacted an unknown server. <mark>Contain the laptop, remove the threat, block the attacker\'s server, and secure Tom\'s account.</mark>',
+ apps:['edr','srv','dir'],
+ setup:w=>{w.edr.alert=true},
+ check:w=>{const e=w.edr;if(e.fp)return no('You marked a real attack as a false positive and closed it. Click <b>↺ Restart lab</b> and read the process tree again.');if(!e.isolated)return no('LT-TREYES-01 is still on the network and could spread to other machines. <b>Isolate</b> it.');if(!e.quar)return no('The malicious file is still on the laptop. <b>Quarantine</b> it.');if(!w.firewall.includes('45.137.22.81'))return no('The attacker\'s server (45.137.22.81) isn\'t blocked at the firewall.');const t=usr(w,'treyes');if(!t.pwReset||!t.mustChange)return no('The script could have stolen Tom\'s saved passwords. Reset his password and force a change at next logon.');return yes()},
+ thanks:'Security lead: fast, clean containment. Tom\'s laptop goes for a wipe and reinstall, and you get the credit.',
+ sop:{intro:'Incident response order: <b>contain</b> first (stop the spread), then <b>remove</b> the threat, then <b>recover</b> (block the attacker and reset stolen credentials). Read the evidence before you click anything.',before:[],
+  steps:[['Read the alert','<b>Endpoint Security</b>: read the process tree. What started it? What did it connect to?',w=>w.flags.edrView,()=>null],
+   ['Isolate the device','Click <b>Isolate device</b>. It cuts the laptop off from everything except the security console.',w=>w.edr.isolated,()=>'[data-a=edrIso]'],
+   ['Quarantine the file','Click <b>Quarantine file</b> to lock away invoice_2291.pdf.exe.',w=>w.edr.quar,()=>'[data-a=edrQuar]'],
+   ['Block the attacker\'s server','<b>Server Manager</b> → <b>Firewall</b> → block <code>45.137.22.81</code>.',w=>w.firewall.includes('45.137.22.81'),()=>ui.smTab!=='fw'?'[data-a=smTab][data-v=fw]':'#fw-ip'],
+   ['Secure the account','<b>Directory Manager</b> → <b>Marketing</b> → Tom Reyes → <b>Account</b> tab → <b>Reset password…</b> with a forced change.',w=>usr(w,'treyes').pwReset&&usr(w,'treyes').mustChange,()=>hlUser('treyes','account','[data-a=resetOpen][data-v="treyes"]')]]}},
+];
+/* priority, category and the requester's reply for the original tickets */
+const META={101:[2,'Accounts','Back in! Made my client call with a minute to spare.'],102:[3,'Accounts','Got in and picked a new one. Writing it nowhere this time!'],103:[2,'Accounts','Legal says thanks. Account kept, access gone. Perfect.'],
+ 104:[3,'Accounts','Ana signed in on her first try. Welcome pack ready!'],105:[2,'Access','Audit item closed. And Lena can see payroll now.'],106:[1,'Printing','ORDER TICKETS ARE PRINTING! Croissants are saved!'],
+ 107:[1,'Network','Intranet is back for everyone. Thank you!'],108:[2,'Security','Security logged it as an attempted fraud. Great catch.'],109:[2,'Network','All 4 tablets are online. Orders are flowing!'],
+ 110:[2,'Email security','Phish cleaned up and Tom is safe. Nice work.'],111:[1,'Security incident','Incident contained before breakfast. Impressive.'],112:[3,'Access','Audit finding closed. Rosa is still an admin, phew.']};
+TICKETS.forEach(t=>{const m=META[t.id];if(m){t.pri=m[0];t.cat=m[1];t.thanks=m[2]}});
+const NOTE_EX={101:"Priya's account was locked after too many wrong passwords. Unlocked it in Directory Manager (Account tab) and confirmed she can sign in.",102:"Marco forgot his password after vacation. Reset it with a temporary password and ticked 'must change at next logon' so only he knows the new one.",103:"Walt left the company. Disabled his account, removed all groups except Domain Users and moved it to Disabled Users. Kept it (not deleted) for Legal's 90-day hold.",104:'Created account aokafor for Ana Okafor in the Marketing OU, added her to Marketing-Staff only, temporary password with change at next logon.',105:'Removed Kyle Park (Sales Intern) from Payroll-Share, he had no business need. Added Lena Fischer (HR Assistant) as requested by Dana.',106:'Print Spooler on PRINT01 was stopped and a stuck 999-page job blocked the queue. Started the service, cancelled the stuck job, set PRN-KITCHEN online, test page OK.',107:'The DNS record for intranet pointed to 10.0.0.99 instead of WEB01 (10.0.0.25). Corrected the A record, flushed DNS, ping intranet now replies.',108:'Caller claimed to be the CFO and asked for a password by personal email. Did not reset anything. Called Helen back on her directory number: she never called. Reported to Security.',109:'New tablets got 169.254 addresses because the DHCP scope was full of expired leases from old tablets. Removed the expired leases, scope now has free addresses.',113:'Marco lost his MFA phone. Verified him with his badge photo and a call to his manager. Removed the lost iPhone, issued a Temporary Access Pass. MFA stays on.',114:"June's laptop asked for a BitLocker key after an update. Matched Key ID 4F2A91C3-77D0-4B1E on LT-JWHITE-02 and read her the recovery key. Laptop booted.",115:'Gave Ben Franco Full Access and Send As on orders@nimbusbakery.com, as approved by the owner Gina. Gina keeps her access. No one else added.',116:'FILE01 D: was 98% full because inventory debug logging was left on. Set logging back to Normal and archived the 560 GB debug.log. Shared folders untouched.',117:"Backup failed because svc.backup's password expired. Reset it (no 'must change'), updated the job's saved credentials and ran the backup: success.",118:'Installed critical update KB5051987 on DC01, FILE01, WEB01 and PRINT01. Restarts scheduled for the 7 PM maintenance window. Preview update skipped.',119:'New printer PRN-UPSTAIRS2 on jack Gi1/0/14 was on VLAN 30 (guest). Moved the port to VLAN 20 (Printers). Ping prn-upstairs2 now replies.',120:"Pen test finding #3: a forgotten 'temporary' rule #6 let Guest Wi-Fi reach the servers. Deleted rule #6, all other rules unchanged. Guests get internet only.",121:"After the router swap, the Upstairs DHCP scope handed out gateway 10.0.2.254, which doesn't exist. Ping showed the real router is 10.0.2.1. Fixed option 003.",110:"Payroll phish from lookalike domain nimbusbakery-hr.com (SPF fail). Blocked the domain, purged it from all mailboxes, released June's real email. Reset Tom Reyes' password (he clicked).",111:'Brute-force attack from 185.220.101.47: 38 failed logons, then success as svc.backup. Blocked the IP, disabled svc.backup and reset its password.',112:'Audit: removed Kyle Park, Marco Diaz, Gina Cho and svc.print from Domain Admins. Only Rosa Alvarez (Systems Administrator) remains.',122:"Malware on LT-TREYES-01 from email attachment invoice_2291.pdf.exe. Isolated the laptop, quarantined the file, blocked 45.137.22.81 and reset Tom's password with forced change."};
+TICKETS.forEach(t=>{t.noteEx=NOTE_EX[t.id]});
+const ORDER=[101,102,103,104,105,106,107,108,109,113,114,115,116,117,118,119,120,121,110,111,112,122];
+TICKETS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+/* guide helper: walk to a user's Properties, a tab, then a button */
+function hlUser(sam,tab,btn){const u=usr(W(),sam);if(!u)return null;
+ if(WM.wins['reset:'+sam])return`[data-a=resetDo][data-v="${sam}"]`;
+ if(!WM.wins['props:'+sam]){if(ui.dirOU!==u.ou)return`[data-a="dirOU"][data-v="${u.ou}"]`;if(ui.dirSel!==sam)return`[data-a=dirSel][data-v="${sam}"]`;return'[data-a=dirProps]'}
+ if(tab&&ui.props[sam]!==tab)return`[data-a=pTab][data-v="${sam}"][data-t=${tab}]`;return btn||null}
+const T=id=>TICKETS.find(t=>t.id===+id);
+
+/* ---------------- save state ---------------- */
+let S=load();
+function fresh(){return{xp:0,resolved:[],active:null,world:baseWorld(),started:false,seenBadge:false,minutes:0,due:{},tries:{},stats:{},notes:{}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.world){
+  const f=fresh();for(const k of ['minutes','due','tries','stats','notes'])if(s[k]==null)s[k]=f[k];
+  const b=baseWorld();for(const k in b)if(!(k in s.world))s.world[k]=b[k];
+  s.world.users.forEach(u=>{if(!u.mfa){u.mfa=[];u.mfaOff=false;u.tap=null}});return s}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+const W=()=>S.world;
+const rank=()=>rankOf(S.xp);
+const available=t=>t.rank<=rank();
+/* game clock: business minutes since Day 1, 9:00 AM. A shift is 9:00 AM–6:00 PM (540 min); SLAs count business time only, like real service desks */
+const DAY=540;
+function fmtT(m,withDay){const d=Math.floor(m/DAY)+1,x=9*60+m%DAY;let h=Math.floor(x/60),mm=x%60,ap=h>=12?'PM':'AM';h=h%12||12;return(withDay?'Day '+d+' · ':'')+h+':'+String(mm).padStart(2,'0')+' '+ap}
+const clockStr=()=>fmtT(S.minutes||0,true);
+const fmtDur=m=>m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+' min';
+function slaStr(id){const t=T(id),st=S.stats[id];
+ if(st)return st.late?'<span style="color:var(--bad)">⚠ Resolved after the SLA deadline</span>':'<span style="color:var(--ok)">✔ Resolved within SLA</span>';
+ const due=S.due[id];if(due==null)return`<span class="muted">SLA ${fmtDur(PRI[t.pri].m)} · the clock starts when you click Start work</span>`;
+ const left=due-S.minutes,sameDay=Math.floor(due/DAY)===Math.floor(S.minutes/DAY);
+ if(left<0)return`<b style="color:var(--bad)">⚠ SLA breached ${fmtDur(-left)} ago</b> <span class="muted">(was due ${fmtT(due,!sameDay)})</span>`;
+ return`<b style="color:${left<PRI[t.pri].m/4?'#c46a00':'var(--ok)'}">⏱ ${fmtDur(left)} left</b> <span class="muted">· due ${fmtT(due,!sameDay)}</span>`}
+const stars=n=>'<span style="color:#e0a100;letter-spacing:1px">'+'★'.repeat(n)+'</span><span style="color:#ccc">'+'★'.repeat(5-n)+'</span>';
+function shiftStats(){const v=Object.values(S.stats);if(!v.length)return null;return{n:v.length,onTime:Math.round(v.filter(x=>!x.late).length/v.length*100),csat:(v.reduce((a,x)=>a+x.stars,0)/v.length).toFixed(1),ftf:Math.round(v.filter(x=>!x.tries).length/v.length*100)}}
+setInterval(()=>{if(!$('#title').classList.contains('hidden')||document.hidden||!$('#modal').classList.contains('hidden'))return;
+ S.minutes=(S.minutes||0)+1;if(S.minutes%DAY===0)toast('🌙 6:00 PM, shift over. <b>Day '+(S.minutes/DAY+1)+'</b> starts at 9:00 AM. SLA clocks pause overnight.');
+ document.querySelectorAll('.clk').forEach(e=>e.textContent=clockStr());
+ document.querySelectorAll('.sla-live').forEach(e=>e.innerHTML=slaStr(+e.dataset.id));
+ if(S.minutes%5===0)save()},2500);
+
+/* ---------------- sound ---------------- */
+let AC;function beep(f=660,d=.08,type='square',v=.05){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const jingle=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90));
+const buzz=()=>beep(140,.18,'sawtooth',.04);
+
+function toast(m){const d=document.createElement('div');d.className='toast';d.innerHTML=m;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+/* =====================================================================
+   OFFICE (pixel-art overworld)
+   ===================================================================== */
+const MAP=[
+"################################",
+"#,,,,,,,,,,,,#,,,#.............#",
+"#,,,,,,,,,,,,#,,,#.RR.RR.RR.RR.#",
+"#,p,,,,,,,,p,#,,,#.............#",
+"#,,,,QQQQ,,,,d,,,d.............#",
+"#,,,,,,,,,,,,#,,,#.RR.RR.RR.RR.#",
+"#,,,,,,,,,,,,#,,,#.............#",
+"#,,s,,,,,,s,,#,,,#K...........p#",
+"##############,,,###############",
+"#............#,,,#fffffffffffff#",
+"#.DD..DD..DD.#,,,#fcfkfffffffpf#",
+"#............d,,,dfffffffffffff#",
+"#.DD..PD..DD.#,,,#ffTTfffffTTff#",
+"#............#,,,#ffTTfffffTTff#",
+"#.DD..DD..DD.#,,,#fffffffffffff#",
+"#............#,,,#fffffffffffff#",
+"#p..K......p.#,,,#pfffffffffffp#",
+"#............#,,,#fffffffffffff#",
+"################################"];
+const TS=32,SOLID='#DPRcpQsKkT',MW=MAP[0].length,MH=MAP.length;
+const PCY=MAP.findIndex(r=>r.includes('P')),PCX=MAP[PCY].indexOf('P');
+const NPCS=[
+ {x:8,y:13,name:'Rosa Alvarez (Sysadmin, your manager)',c:{skin:'#c98d65',hair:'#2a1a12',shirt:'#3c6e71',pants:'#2b2d42',long:1},face:'left'},
+ {x:11,y:13,name:'Kyle Park (Sales Intern)',c:{skin:'#f1c7a1',hair:'#111',shirt:'#e9c46a',pants:'#264653'},face:'up'},
+ {x:6,y:3,name:'Dana Okoye (HR Manager)',c:{skin:'#7a4b32',hair:'#1a1110',shirt:'#c0577a',pants:'#3a2f4a',long:1},face:'down'},
+ {x:23,y:15,name:'Gina Cho (Bakery Ops)',c:{skin:'#f3d0b0',hair:'#1b1b1b',shirt:'#ffffff',pants:'#6d597a',long:1},face:'left'},
+ {x:25,y:11,name:'Ben Franco (Head Baker)',c:{skin:'#8d5a3b',hair:'#e8e2d4',shirt:'#f4f1de',pants:'#3d405b'},face:'down'},
+];
+const ME={skin:'#e0ac80',hair:'#e86fa6',shirt:'#22a699',pants:'#1e2a3a',headset:1};
+const P={x:PCX*TS+16,y:(PCY+3)*TS+26,face:'up',step:0,t:0};
+const keys={};
+let talking=null,inDesk=false;
+const tile=(tx,ty)=>(MAP[ty]||'')[tx]||'#';
+function solidAt(px,py){const tx=Math.floor(px/TS),ty=Math.floor(py/TS);if(SOLID.includes(tile(tx,ty)))return true;return NPCS.some(n=>n.x===tx&&n.y===ty)}
+function canStand(x,y){return!(solidAt(x-9,y-6)||solidAt(x+9,y-6)||solidAt(x-9,y)||solidAt(x+9,y))}
+
+function interactable(){
+ const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.face],pts=[[P.x+d[0]*22,P.y-8+d[1]*22]];
+ for(const[x,y]of pts){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);
+  const n=NPCS.find(n=>n.x===tx&&n.y===ty);if(n)return{type:'npc',n,label:'Talk to '+n.name.split(' (')[0]};
+  const t=tile(tx,ty);
+  if(t==='P')return{type:'pc',label:'Use your computer'};
+  if(t==='R')return{type:'rack',label:'Open the server console'};
+  if(t==='c')return{type:'coffee',label:'Coffee machine'};
+  if(t==='p')return{type:'plant',label:'Inspect plant'};
+  if(t==='D')return{type:'desk',label:'Look at desk'};
+  if(t==='Q')return{type:'recep',label:'Reception desk'};
+  if(t==='s')return{type:'sofa',label:'Sit on the sofa'};
+  if(t==='K')return{type:'printer',label:'Printer'};
+  if(t==='k')return{type:'fridge',label:'Fridge'};
+  if(t==='T')return{type:'table',label:'Table'};
+  if(t==='#')return null;}
+ return null;
+}
+function npcLine(n){
+ const r=rank(),q=TICKETS.filter(t=>available(t)&&!S.resolved.includes(t.id)).length;
+ if(n.name.startsWith('Rosa')){
+  if(!S.resolved.length)return'Welcome to Nimbus! Your desk is the one with the glowing screen, right behind me. Walk up to it and press E. Read the ticket first, then open the SOP Binder. It walks you through every fix step by step.';
+  if(S.resolved.length===TICKETS.length)return'You went from intern to Cybersecurity Analyst. I\'ve never seen that. Want my job? …Kidding. Mostly.';
+  if(r>=6)return'Security track now. Contain first, then clean up, then recover. And read the evidence before you click anything.';
+  if(r>=5)return'Networks are just VLANs, gateways and firewall rules. If one floor works and the other doesn\'t, compare their settings.';
+  if(r>=4)return'Sysadmin rules: patch in the day, restart at night, and a backup you never tested isn\'t a backup.';
+  if(r>=3)return'Level 3 means trickier tickets. Read the evidence before you act: logs, headers, timestamps. And never trust a display name.';
+  if(r>=2)return'Golden rule: verify, don\'t trust. And if something weird is happening to everyone at once… it\'s probably DNS.';
+  return q?'You have '+q+' ticket'+(q>1?'s':'')+' waiting. Remember: disable, don\'t delete. Legal will thank you.':'Queue is clear for now. Keep levelling up and harder tickets will unlock.';}
+ if(n.name.startsWith('Kyle'))return S.resolved.includes(112)?'They took away my Domain Admin thing. Honestly, fair. I once accidentally renamed the CEO\'s laptop "BIG BOSS".':S.resolved.includes(105)?'Apparently I wasn\'t supposed to see everyone\'s salary. I didn\'t look! …Much.':'Is it bad that I\'m in a group called "Payroll-Share"? I figured it was a shared lunch thing.';
+ if(n.name.startsWith('Gina'))return S.resolved.includes(106)?'The kitchen printer works again! You saved 200 croissants. Here, take a pastry. (+0 XP, +100 morale)':'If the kitchen printer dies again, I\'m writing orders on flour bags.';
+ if(n.name.startsWith('Dana'))return S.resolved.includes(103)?'Walt\'s account was handled exactly right. Disabled, not deleted. Legal sent a thank-you card!':'Welcome to Nimbus! HR is down here in the lobby. If anyone asks you to "just quickly" give them access to payroll, send them to me.';
+ if(n.name.startsWith('Ben'))return S.resolved.includes(109)?'The new tablets work perfectly. The old ones? Probably holding up a wobbly table somewhere.':'We\'re getting new order tablets soon. What could possibly go wrong?';
+ return'…';
+}
+function interact(){
+ if(talking){talking=null;$('#talk').classList.add('hidden');return}
+ const it=interactable();if(!it)return;beep(880,.05);
+ if(it.type==='pc')return openDesk();
+ if(it.type==='rack')return openDesk('srv');
+ if(it.type==='npc')return say(it.n.name,npcLine(it.n));
+ if(it.type==='coffee')return say('Coffee machine','You pour a coffee. It tastes like 2009. +0 XP, +100 morale.');
+ if(it.type==='plant')return say('Plant','A plastic ficus. It has seen three office moves and one server-room flood.');
+ if(it.type==='desk')return say('Desk','Someone left a sticky note: "pw: Summer2026!" …You make a mental note to talk to them about that.');
+ if(it.type==='recep')return say('Reception','A visitor log, a bowl of mints, and a sign: "ALL VISITORS MUST SIGN IN. YES, EVEN THE PRINTER REPAIR GUY."');
+ if(it.type==='sofa')return say('Sofa','Surprisingly comfy. You resist the urge to nap. Tickets are waiting.');
+ if(it.type==='printer')return say('Printer','It displays "PC LOAD LETTER". Nobody knows what that means.');
+ if(it.type==='fridge')return say('Fridge','A note on a yoghurt: "PROPERTY OF IT. DO NOT EAT." It expired in March.');
+ if(it.type==='table')return say('Table','Leftover croissants from the bakery. One of the perks of working here.');
+}
+function say(n,t){talking=1;const d=$('#talk');d.innerHTML='<span class="k">[E] close</span><b class="n">'+esc(n)+'</b>'+esc(t);d.classList.remove('hidden')}
+
+const cv=$('#cv'),cx=cv.getContext('2d');
+let SC=2;const cam={x:0,y:0,init:false};
+function sizeCv(){SC=Math.max(2,Math.min(4,Math.floor(Math.min(innerWidth/440,innerHeight/300))));cv.width=Math.ceil(innerWidth/SC);cv.height=Math.ceil(innerHeight/SC);cx.imageSmoothingEnabled=false}
+addEventListener('resize',sizeCv);sizeCv();
+const OL='#23252e';
+function bx(x,y,w,h,f,o=OL){cx.fillStyle=o;cx.fillRect(x,y,w,h);cx.fillStyle=f;cx.fillRect(x+1,y+1,w-2,h-2)}
+function R_(x,y,w,h,f){cx.fillStyle=f;cx.fillRect(x,y,w,h)}
+const isWall=(x,y)=>tile(x,y)==='#';
+const FLOOR={',':'carpet','d':'carpet','.':'grey','R':'grey','K':'grey','D':'grey','P':'grey','f':'beige','c':'beige','k':'beige','T':'beige','Q':'carpet','s':'carpet'};
+function floorAt(x,y){const ch=tile(x,y);if(ch==='p')return x>17&&y>8?'beige':x>17||(y>8&&x<13)?'grey':'carpet';return FLOOR[ch]}
+function drawFloor(x,y,X,Y){const f=floorAt(x,y);
+ if(f==='carpet'){R_(X,Y,TS,TS,'#78772f');R_(X,Y,16,16,'#717029');R_(X+16,Y+16,16,16,'#717029');R_(X,Y,TS,1,'#5f5e24');R_(X,Y,1,TS,'#5f5e24');
+  cx.fillStyle='#86853a';for(const[a,b]of[[5,4],[21,9],[11,20],[27,25],[3,27],[17,2]])cx.fillRect(X+a,Y+b,1,1)}
+ else if(f==='grey'){R_(X,Y,TS,TS,'#7c8086');R_(X,Y,TS,1,'#5d6166');R_(X,Y,1,TS,'#5d6166');R_(X+16,Y,1,TS,'#6c7076');R_(X,Y+16,TS,1,'#6c7076');
+  cx.fillStyle='#878b91';for(const[a,b]of[[6,5],[22,10],[9,24],[26,27],[13,13]])cx.fillRect(X+a,Y+b,1,1)}
+ else{R_(X,Y,TS,TS,(x+y)%2?'#ddd0ad':'#d3c5a0');R_(X,Y,TS,1,'#bcae88');R_(X,Y,1,TS,'#bcae88')}}
+function drawWall(x,y,X,Y){
+ if(!isWall(x,y+1)&&y+1<MH){ // back wall face (the dark wall you see from above)
+  R_(X,Y,TS,TS,'#4a5063');R_(X,Y,TS,8,'#efeff4');R_(X,Y+7,TS,2,OL);R_(X,Y+TS-4,TS,4,'#2e3240');R_(X,Y+TS-5,TS,1,'#5d6479');
+  const room=x>17?(y<8?'srv':'brk'):x<13?(y<8?'lob':'off'):'cor';
+  if((room==='srv'||room==='off')&&x%3===0){bx(X+7,Y+11,18,13,'#a9c3d8');R_(X+9,Y+13,5,4,'#e6f1fa');R_(X+15,Y+11,1,13,OL)}
+  if(room==='brk'&&x%4===1){bx(X+9,Y+12,14,11,'#f6f2e6');R_(X+11,Y+14,10,1,'#c9b58a');R_(X+11,Y+17,7,1,'#c9b58a')}
+  if(room==='lob'&&(x===1||x===12)){R_(X+12,Y+10,8,15,'#7d8aa8');R_(X+13,Y+11,2,13,'#a9b6d3')}
+  if(!isWall(x-1,y))R_(X,Y,2,TS,OL);if(!isWall(x+1,y))R_(X+TS-2,Y,2,TS,OL);return}
+ R_(X,Y,TS,TS,'#d6d7df');R_(X+3,Y+3,TS-6,TS-6,'#f1f1f6');
+ if(!isWall(x,y-1))R_(X,Y,TS,2,OL);if(!isWall(x-1,y))R_(X,Y,2,TS,OL);if(!isWall(x+1,y))R_(X+TS-2,Y,2,TS,OL)}
+function plate(txt,x,y,w,big){const h=big?18:13;bx(x,y,w,h,'#2b2f6b','#e9ecff');R_(x+2,y+2,w-4,h-4,'#2b2f6b');cx.fillStyle='#fff';cx.font=(big?'bold 11px':'9px')+' Silkscreen, monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x+w/2,y+h/2+1);cx.textAlign='left';cx.textBaseline='alphabetic'}
+function drawObj(ch,x,y,X,Y,t){
+ if(ch==='D'||ch==='P'){const left=tile(x-1,y)!=='D'&&tile(x-1,y)!=='P',right=tile(x+1,y)!=='D'&&tile(x+1,y)!=='P';
+  R_(X+(left?2:0),Y+4,TS-(left?2:0)-(right?2:0),24,OL);R_(X+(left?3:0),Y+5,TS-(left?3:0)-(right?3:0),17,'#ece3a2');R_(X+(left?3:0),Y+22,TS-(left?3:0)-(right?3:0),5,'#c9bc6c');
+  bx(X+7,Y-7,18,15,'#1d1f27');const g=ch==='P';R_(X+9,Y-5,14,10,g?`hsl(172,70%,${48+Math.sin(t/250)*12}%)`:'#3c74df');if(!g){R_(X+10,Y-4,5,2,'#79a6f5')}
+  R_(X+14,Y+8,4,3,OL);bx(X+9,Y+13,14,5,'#f4f4f4');
+  bx(X+10,Y+29,12,8,'#4b505d');R_(X+11,Y+36,10,2,OL)}
+ else if(ch==='R'){bx(X+2,Y-12,TS-4,40,'#e7e8ed');R_(X+3,Y-11,TS-6,7,'#3a3e4b');R_(X+6,Y-9,11,3,'#d83a3a');
+  for(let i=0;i<3;i++){R_(X+20+i*3,Y-9,2,2,((t/180+i*5+x*3)|0)%4?'#43e06d':'#ffb703')}
+  bx(X+5,Y-1,TS-10,14,'#14161d');cx.strokeStyle=((t/400+x)|0)%2?'#ff5a5a':'#ffffff';cx.lineWidth=1;cx.beginPath();
+  for(let i=0;i<=20;i+=2){const yy=Y+6+((((i+(t/120|0))%8)<4)?-3:3);i?cx.lineTo(X+6+i,yy):cx.moveTo(X+6+i,yy)}cx.stroke();
+  for(let i=0;i<3;i++)R_(X+6,Y+16+i*3,TS-12,1,'#b8bac4');R_(X+2,Y+27,TS-4,1,OL)}
+ else if(ch==='Q'){const l=tile(x-1,y)!=='Q',r=tile(x+1,y)!=='Q';R_(X+(l?2:0),Y+2,TS-(l?2:0)-(r?2:0),26,OL);R_(X+(l?3:0),Y+3,TS-(l?3:0)-(r?3:0),10,'#d9a96b');R_(X+(l?3:0),Y+13,TS-(l?3:0)-(r?3:0),14,'#a8763f');
+  if(l){bx(X+8,Y-3,8,7,'#f2d14b')}if(r){R_(X+12,Y-8,6,10,'#e86fa6');R_(X+14,Y,3,6,'#2f8f4e')}}
+ else if(ch==='s'){bx(X+1,Y+4,TS-2,22,'#3f6fa5');R_(X+3,Y+6,TS-6,8,'#5687c0');R_(X+1,Y+4,4,22,OL);R_(X+TS-5,Y+4,4,22,OL);bx(X,Y+6,6,20,'#355f90');bx(X+TS-6,Y+6,6,20,'#355f90')}
+ else if(ch==='K'){bx(X+3,Y-2,TS-6,28,'#f2f2f5');R_(X+4,Y-1,TS-8,6,'#c9ccd6');R_(X+8,Y+8,10,4,'#3c74df');R_(X+20,Y+9,3,2,((t/300)|0)%2?'#43e06d':'#2a7d42');R_(X+5,Y+16,TS-10,2,'#b0b3be');R_(X+5,Y+21,TS-10,2,'#b0b3be')}
+ else if(ch==='c'){bx(X+5,Y-4,22,30,'#5b6170');R_(X+9,Y+1,14,7,'#2b2f37');R_(X+11,Y+3,5,2,'#43e06d');R_(X+12,Y+15,8,6,'#1d1f27');R_(X+14,Y+17,4,4,'#fff');R_(X+21,Y+12,3,3,'#ff7a59')}
+ else if(ch==='k'){bx(X+5,Y-14,22,40,'#f4f4f6');R_(X+6,Y+2,20,1,'#b9bcc7');R_(X+22,Y-10,2,8,'#9aa0ad');R_(X+22,Y+6,2,10,'#9aa0ad');R_(X+9,Y-9,6,4,'#ffd166')}
+ else if(ch==='T'){const l=tile(x-1,y)!=='T',r=tile(x+1,y)!=='T',u=tile(x,y-1)!=='T',dn=tile(x,y+1)!=='T';
+  R_(X+(l?3:0),Y+(u?3:0),TS-(l?3:0)-(r?3:0),TS-(u?3:0)-(dn?6:0),OL);R_(X+(l?4:0),Y+(u?4:0),TS-(l?4:0)-(r?4:0),TS-(u?4:0)-(dn?7:0),'#f3efe2');
+  if(dn)R_(X+(l?4:0),Y+TS-7,TS-(l?4:0)-(r?4:0),2,'#cfc8b2');if(u&&l){bx(X+10,Y+9,7,6,'#e9c46a')}if(dn&&r){bx(X+8,Y+10,6,6,'#fff');R_(X+9,Y+11,4,2,'#7b4a2b')}}
+ else if(ch==='p'){bx(X+10,Y+18,12,11,'#b5643c');R_(X+11,Y+19,10,2,'#cf7a4f');cx.fillStyle=OL;cx.fillRect(X+5,Y+1,22,18);
+  R_(X+6,Y+2,20,16,'#2f8f4e');R_(X+10,Y-4,11,8,OL);R_(X+11,Y-3,9,7,'#3fa75d');R_(X+8,Y+4,6,4,'#56c374');R_(X+18,Y+8,5,4,'#56c374')}
+}
+/* route to your desk: BFS over walkable tiles, return a tile ~2 steps ahead */
+function pathNext(){const sx=Math.floor(P.x/TS),sy=Math.floor((P.y-6)/TS),gx=PCX,gy=PCY+1,k=(x,y)=>x+','+y;
+ const prev=new Map([[k(gx,gy),null]]),q=[[gx,gy]];
+ while(q.length){const[x,y]=q.shift();if(x===sx&&y===sy)break;
+  for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ddx,ny=y+ddy,kk=k(nx,ny);if(prev.has(kk)||SOLID.includes(tile(nx,ny))||NPCS.some(n=>n.x===nx&&n.y===ny))continue;prev.set(kk,[x,y]);q.push([nx,ny])}}
+ if(!prev.has(k(sx,sy)))return[gx,gy];let c=[sx,sy];for(let i=0;i<2;i++){const p=prev.get(k(c[0],c[1]));if(!p)break;c=p}return c}
+function drawOffice(t){
+ const vw=cv.width,vh=cv.height,mw=MW*TS,mh=MH*TS;
+ let tx=P.x-vw/2,ty=P.y-20-vh/2;
+ tx=mw<=vw?(mw-vw)/2:Math.max(0,Math.min(mw-vw,tx));ty=mh<=vh?(mh-vh)/2:Math.max(0,Math.min(mh-vh,ty));
+ if(!cam.init){cam.x=tx;cam.y=ty;cam.init=true}cam.x+=(tx-cam.x)*.2;cam.y+=(ty-cam.y)*.2;
+ cx.setTransform(1,0,0,1,0,0);R_(0,0,vw,vh,'#1c1f2b');
+ const ox=Math.round(cam.x),oy=Math.round(cam.y);cx.setTransform(1,0,0,1,-ox,-oy);
+ const x0=Math.max(0,Math.floor(ox/TS)-1),x1=Math.min(MW-1,Math.ceil((ox+vw)/TS)+1),y0=Math.max(0,Math.floor(oy/TS)-1),y1=Math.min(MH-1,Math.ceil((oy+vh)/TS)+1);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x*TS,Y=y*TS;tile(x,y)==='#'?drawWall(x,y,X,Y):drawFloor(x,y,X,Y)}
+ // signs on the back walls
+ plate('NIMBUS BAKERY CO.',2*TS+4,8,9*TS-8,true);plate('SERVER ROOM',21*TS,10,7*TS);plate('HELPDESK',4*TS,8*TS+10,5*TS);plate('BREAK ROOM',21*TS,8*TS+10,7*TS);
+ R_(14*TS,17*TS+6,3*TS,20,'#5b2a2a');R_(14*TS+4,17*TS+10,3*TS-8,12,'#7a3a3a');
+ // objects and people, sorted so things lower on screen are drawn in front
+ const list=[];
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const ch=tile(x,y);if('DPRQsKckTp'.includes(ch))list.push({y:y*TS+(ch==='D'||ch==='P'?TS+6:TS-2),d:()=>drawObj(ch,x,y,x*TS,y*TS,t)})}
+ NPCS.forEach(n=>list.push({y:n.y*TS+28,d:()=>person(n.x*TS+16,n.y*TS+28,n.c,n.face,0)}));
+ list.push({y:P.y,d:()=>person(P.x,P.y,ME,P.face,P.step)});
+ list.sort((a,b)=>a.y-b.y).forEach(a=>a.d());
+ // guidance: glowing "stand here" tile + arrow from the player toward the desk
+ const work=TICKETS.some(t=>available(t)&&!S.resolved.includes(t.id));
+ if(!$('#guide').classList.contains('hidden')&&work){
+  const sx=PCX*TS,sy=(PCY+1)*TS,gx=sx+16,gy=sy+26,a=.45+Math.sin(t/200)*.35;
+  cx.strokeStyle=`rgba(255,209,102,${a})`;cx.lineWidth=2;cx.strokeRect(sx+3,sy+3,TS-6,TS-6);
+  const dist=Math.hypot(gx-P.x,gy-P.y),nx=pathNext(),dx=nx[0]*TS+16-P.x,dy=nx[1]*TS+20-P.y;
+  if(dist>30){const ang=Math.atan2(dy,dx),r=28+Math.sin(t/150)*3,ax=P.x+Math.cos(ang)*r,ay=P.y-18+Math.sin(ang)*r;
+   cx.save();cx.translate(ax,ay);cx.rotate(ang);cx.fillStyle='#ffd166';cx.strokeStyle=OL;cx.lineWidth=2;
+   cx.beginPath();cx.moveTo(9,0);cx.lineTo(-5,-7);cx.lineTo(-1,0);cx.lineTo(-5,7);cx.closePath();cx.fill();cx.stroke();cx.restore();}
+  else{bx(P.x-36,P.y-64,72,14,'#18202b','#ffd166');cx.fillStyle='#ffd166';cx.font='9px Silkscreen, monospace';cx.textAlign='center';cx.fillText(P.face==='up'?'PRESS E':'FACE UP + E',P.x,P.y-54);cx.textAlign='left'}
+ }
+ // "!" bubble over your PC when work is waiting
+ if(work){const bxx=PCX*TS+16,by=PCY*TS-16+Math.sin(t/180)*2;bx(bxx-7,by-13,14,15,'#fff');R_(bxx-1,by-10,3,6,'#e63946');R_(bxx-1,by-2,3,2,'#e63946')}
+ cx.setTransform(1,0,0,1,0,0);
+}
+function loop(t){
+ if(!inDesk&&!$('#office').classList.contains('hidden')){
+  if(!talking&&$('#modal').classList.contains('hidden')){
+   let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
+   if(dx||dy){const sp=2.4;P.face=dx<0?'left':dx>0?'right':dy<0?'up':'down';if(dy&&!dx)P.face=dy<0?'up':'down';
+    if(canStand(P.x+dx*sp,P.y))P.x+=dx*sp;if(canStand(P.x,P.y+dy*sp))P.y+=dy*sp;P.t++;P.step=[0,1,0,2][(P.t>>3)%4]}else P.step=0;
+  }
+  drawOffice(t);
+  const it=interactable(),pr=$('#prompt');
+  if(it&&!talking){pr.textContent='[E] '+it.label;pr.classList.remove('hidden')}else pr.classList.add('hidden');
+ }
+ requestAnimationFrame(loop);
+}
+addEventListener('keydown',e=>{
+ const k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ keys[k]=true;
+ if(!inDesk&&!$('#office').classList.contains('hidden')&&$('#modal').classList.contains('hidden')){
+  if(k==='e'||k===' '||k==='Enter'){e.preventDefault();interact()}
+  if(k==='Tab'){e.preventDefault();openDesk()}
+  if(k.startsWith('Arrow'))e.preventDefault();
+ }else if(inDesk&&k==='Escape'&&$('#modal').classList.contains('hidden'))closeDesk();
+ if(k==='Escape'&&!$('#modal').classList.contains('hidden'))A.modalClose();
+});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+
+function renderHud(){
+ const r=rank(),nx=RANKS[r+1],cur=RANKS[r];const pct=nx?Math.min(100,(S.xp-cur.xp)/(nx.xp-cur.xp)*100):100;
+ $('#hud').innerHTML=`<div class="hb">LV ${r+1} <span style="color:#ffd166">${esc(cur.name)}</span><span class="bar"><i style="width:${pct}%"></i></span>${S.xp} XP</div>
+ <div class="hb">🎫 ${S.resolved.length}/${TICKETS.length}</div><div class="hb">🕘 <span class="clk">${clockStr()}</span></div>
+ <div class="hb"><button data-a="openDesk">💻 Computer</button><button data-a="career">Career</button><button data-a="badge">Badge</button><button data-a="howto">❓ Help</button><button data-a="menu" style="background:#34495e">☰ Menu</button></div>`;
+ updateGuide();
+}
+
+/* =====================================================================
+   DESKTOP + WINDOW MANAGER
+   ===================================================================== */
+const APPS={
+ tickets:{t:'Tickets',i:'🎫',w:640,r:rTickets},
+ sop:{t:'SOP Binder',i:'📘',w:560,r:rSop},
+ dir:{t:'Directory Manager — nimbus.local',i:'👥',w:760,r:rDir},
+ srv:{t:'Server Manager',i:'🖥️',w:700,r:rSrv},
+ term:{t:'Terminal — WS-HELP01',i:'⌨️',w:620,r:rTerm},
+ mail:{t:'Mail Security',i:'✉️',w:740,r:rMail},
+ ev:{t:'Event Viewer — DC01 Security log',i:'📜',w:720,r:rEv},
+ net:{t:'Network Console — CORE-SW01',i:'🔌',w:740,r:rNet},
+ edr:{t:'Endpoint Security',i:'🛡️',w:720,r:rEdr},
+};
+const ui={tTab:'queue',tSel:null,fb:{},sopId:null,dirOU:'Sales',dirSel:null,dirGroup:'Payroll-Share',props:{},smTab:'overview',term:['Nimbus Bakery Co. — signed in as NIMBUS\\helpdesk on WS-HELP01','Type "help" for a list of commands.',''],mailSel:0,evFilter:'',mailTab:'quar',mbxSel:null,compSel:null,netTab:'ports'};
+const WM={wins:{},z:10,n:0};
+
+function openDesk(app='tickets'){
+ try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+ inDesk=true;talking=null;$('#talk').classList.add('hidden');$('#desk').classList.remove('hidden');
+ $('#icons').innerHTML=Object.entries(APPS).map(([k,a])=>`<button class="ic" data-a="openApp" data-v="${k}"><span>${a.i}</span>${esc(a.t.split(' — ')[0])}</button>`).join('');
+ openWin(app);renderBar();
+}
+function closeDesk(){inDesk=false;$('#desk').classList.add('hidden');renderHud();save()}
+function openWin(id,title,render,w){
+ if(APPS[id]){title=APPS[id].t;render=APPS[id].r;w=APPS[id].w}
+ let o=WM.wins[id];
+ if(!o){const el=document.createElement('div');el.className='win';const n=WM.n++%6;
+  const vw=innerWidth,left=Math.max(110,Math.min(vw-w-10,130+n*34)),top=16+n*26;
+  el.style.cssText=`left:${left}px;top:${top}px;width:${Math.min(w,vw-120)}px`;
+  el.innerHTML=`<div class="wt"><span class="wi">${APPS[id]?APPS[id].i:'🗔'}</span><span>${esc(title)}</span><div class="wctl"><button data-a="winMin" data-v="${esc(id)}" title="Minimise">—</button><button data-a="winMax" data-v="${esc(id)}" title="Maximise">☐</button><button class="x" title="Close" data-a="closeWin" data-v="${esc(id)}">✕</button></div></div><div class="wb"></div>`;
+  $('#wins').appendChild(el);o=WM.wins[id]={el,render,title};drag(el,el.querySelector('.wt'));
+  el.addEventListener('mousedown',()=>focusWin(id));el.querySelector('.wt').addEventListener('dblclick',e=>{if(!e.target.closest('button')){A.winMax({v:id});renderBar()}});}
+ focusWin(id);paint(id);renderBar();updateGuide();return o;
+}
+function focusWin(id){const o=WM.wins[id];if(!o)return;o.el.classList.remove('min');o.el.style.zIndex=++WM.z;Object.values(WM.wins).forEach(w=>w.el.classList.toggle('focus',w===o))}
+function closeWin(id){const o=WM.wins[id];if(o){o.el.remove();delete WM.wins[id];renderBar();updateGuide()}}
+function paint(id){const o=WM.wins[id];if(!o)return;const b=o.el.querySelector('.wb'),st=b.scrollTop;b.innerHTML=o.render(id);b.scrollTop=st}
+function repaint(){Object.keys(WM.wins).forEach(paint);renderBar();save();updateGuide()}
+function drag(el,h){h.addEventListener('mousedown',e=>{if(e.target.closest('button'))return;const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+ const mv=e=>{el.style.left=Math.max(-200,e.clientX-sx)+'px';el.style.top=Math.max(0,e.clientY-sy)+'px'},up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};
+ addEventListener('mousemove',mv);addEventListener('mouseup',up)})}
+function renderBar(){
+ const r=rank();
+ $('#bar').innerHTML=`<span class="brand">NIMBUS</span>`+Object.entries(WM.wins).map(([id,o])=>`<button class="tb ${o.el.classList.contains('min')?'mn':o.el.classList.contains('focus')?'on':''}" data-a="focus" data-v="${esc(id)}" title="${o.el.classList.contains('min')?'Restore':'Minimise'}">${esc(o.title.split(' — ')[0])}</button>`).join('')+
+ `<span class="sp"></span><span class="lv">LV ${r+1} · ${esc(RANKS[r].name)} · ${S.xp} XP</span><span class="clock clk">${clockStr()}</span><button class="lo" style="background:#34495e" data-a="howto">❓ Help</button> <button class="lo" style="background:#34495e" data-a="menu">☰ Menu</button> <button class="lo" data-a="closeDesk">⏏ Back to office</button>`;
+}
+
+/* ---------------- Tickets app ---------------- */
+function status(t){return S.resolved.includes(t.id)?'done':S.active===t.id?'prog':'open'}
+function rTickets(){
+ const q=TICKETS.filter(t=>!S.resolved.includes(t.id)),done=TICKETS.filter(t=>S.resolved.includes(t.id));
+ const list=(ui.tTab==='queue'?q:done);
+ if(ui.tSel==null||!T(ui.tSel)||!available(T(ui.tSel))||(ui.tTab==='done'&&!S.resolved.includes(ui.tSel)))ui.tSel=(list.find(available)||{}).id??null;
+ const L=list.map(t=>{const av=available(t),s=status(t);
+  return`<div class="tk ${ui.tSel===t.id?'sel':''} ${av?'':'locked'}" ${av?`data-a="tSel" data-v="${t.id}"`:''}>
+  <span class="muted">#${t.id}</span> <span class="pill p${t.pri}">P${t.pri}</span> <span class="pill ${av?s:'lock'}">${av?{open:'Open',prog:'In progress',done:'Resolved'}[s]:'🔒 '+RANKS[t.rank].name}</span> <span class="pill">${t.pts} pts</span>
+  <h4>${esc(t.title)}</h4><div class="muted" style="font-size:12px">${esc(t.from)}</div></div>`}).join('')||'<p class="muted" style="padding:12px">Nothing here yet.</p>';
+ const t=T(ui.tSel);
+ let D='<p class="muted">Select a ticket.</p>';
+ if(t){const s=status(t),fb=ui.fb[t.id];
+  const st=S.stats[t.id];
+  D=`<div class="row"><b>#${t.id}</b><span class="pill p${t.pri}">P${t.pri} · ${PRI[t.pri].n}</span><span class="pill ${s}">${{open:'Open',prog:'In progress',done:'Resolved'}[s]}</span><span class="pill">${esc(t.cat)}</span><span class="pill">${t.pts} points</span></div>
+  <h2 style="margin:6px 0 2px;font-size:20px">${esc(t.title)}</h2><div class="muted">From ${esc(t.from)}</div>
+  <div class="sla-live" data-id="${t.id}" style="margin:4px 0 10px;font-size:12.5px">${slaStr(t.id)}</div>
+  <div style="margin-bottom:10px">${t.body.replace(/<mark>/g,'<mark style="background:#ffe1ec">')}</div>
+  ${t.choice&&s==='prog'?Object.entries(t.choices).map(([k,c])=>`<button class="btn choice ${W().flags.choice===k?(k==='c'?'go':'dan'):''}" data-a="tChoice" data-v="${k}">${esc(c[0])}</button>`).join('')+(W().flags.choice?`<div class="note" style="margin:6px 0">${t.choices[W().flags.choice][1]}</div>`:''):''}
+  <div class="row" style="margin:10px 0"><button class="btn" data-a="sopOpen" data-v="${t.id}">📘 SOP: ${esc(t.title)}</button></div>
+  ${s==='done'?`<div class="fb ok">✔ Resolved.${st?' Customer rating '+stars(st.stars):''}${t.thanks?`<div style="margin-top:6px">💬 <i>"${esc(t.thanks)}"</i></div>`:''}</div>${S.notes[t.id]?`<div class="card" style="margin-top:8px;font-size:12.5px"><b>📝 Your resolution note</b><br>${esc(S.notes[t.id])}</div>`:''}`:`${s==='prog'?`<div style="margin:0 0 10px"><label for="note-${t.id}" style="font-size:12.5px"><b>📝 Resolution note</b> <span class="muted">(required: what was wrong and what you did)</span></label><textarea id="note-${t.id}" data-note="${t.id}" rows="2" style="width:100%;margin-top:4px;font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:5px;resize:vertical" placeholder="e.g. ${esc(t.noteEx)}">${esc(S.notes[t.id]||'')}</textarea><div style="font-size:12px;color:#5b6b7b;margin-top:4px;background:#f4f7fb;border-left:3px solid #9fb3c8;padding:5px 8px">💡 <b>Example:</b> <i>${esc(t.noteEx)}</i><br><span class="muted">Write it in your own words: what was wrong, what you did, and how you checked it works.</span></div></div>`:''}<div class="row">
+   ${s==='prog'?`<button class="btn" data-a="tStart" data-v="${t.id}">↺ Restart lab</button>`:`<button class="btn go" data-a="tStart" data-v="${t.id}">▶ Start work</button>`}
+   ${t.apps.map(a=>`<button class="btn" data-a="openApp" data-v="${a}">${APPS[a].i} ${esc(APPS[a].t.split(' — ')[0])}</button>`).join('')}
+   <button class="btn pri" data-a="tResolve" data-v="${t.id}">✓ Resolve</button></div>
+   <div class="note" style="margin-top:10px">🔒 Starting work resets the lab to this ticket's scenario. The grader checks the live state of your servers when you click Resolve.</div>`}
+  ${fb&&!fb.ok?`<div class="fb ${fb.note?'ok':'no'}">${fb.note?'':'<b>Not yet.</b> '}${fb.msg}</div>`:''}`}
+ return`<div class="row" style="margin-bottom:10px"><button class="btn ${ui.tTab==='queue'?'pri':''}" data-a="tTab" data-v="queue">Queue (${q.filter(available).length})</button><button class="btn ${ui.tTab==='done'?'pri':''}" data-a="tTab" data-v="done">Resolved (${done.length})</button></div>
+ <div style="display:grid;grid-template-columns:240px 1fr;gap:14px"><div style="border:1px solid var(--line);border-radius:6px;max-height:520px;overflow:auto">${L}</div><div>${D}</div></div>`;
+}
+function startTicket(id){const t=T(id);S.world=baseWorld();t.setup(S.world);S.active=t.id;ui.fb[t.id]=null;
+ if(S.due[t.id]==null)S.due[t.id]=S.minutes+PRI[t.pri].m;
+ ui.dirSel=null;ui.compSel=null;ui.mailTab='quar';ui.mbxSel=null;ui.netTab='ports';
+ Object.keys(WM.wins).filter(k=>/^(props:|reset:|newuser)/.test(k)).forEach(k=>{WM.wins[k].el.remove();delete WM.wins[k]});ui.term=['Lab reset for ticket #'+t.id+'.','Type "help" for a list of commands.',''];ui.evFilter='';ui.mailSel=0;
+ toast('▶ Working on <b>#'+t.id+'</b>. Lab environment reset.');beep(520,.06)}
+function resolveTicket(id){const t=T(id);
+ if(S.active!==t.id){ui.fb[t.id]={ok:false,msg:'Click <b>Start work</b> first so the lab is set up for this ticket.'};buzz();return}
+ const r=t.check(W());
+ if(!r.ok){S.tries[t.id]=(S.tries[t.id]||0)+1;ui.fb[t.id]=r;buzz();save();return}
+ if((S.notes[t.id]||'').trim().length<20){ui.fb[t.id]={ok:false,note:true,msg:'✔ The grader confirmed your fix works! Last step: write a short <b>resolution note</b> in the 📝 box above (what was wrong and what you did, at least 20 characters). Real service desks never close a ticket without one: the next technician depends on it.'};beep(440,.08);return}
+ const late=S.minutes>S.due[t.id],tries=S.tries[t.id]||0,sc=Math.max(1,5-Math.min(3,tries)-(late?1:0));
+ S.stats[t.id]={late,tries,stars:sc};ui.fb[t.id]=null;
+ const before=rank();S.xp+=t.pts;S.resolved.push(t.id);S.active=null;jingle();toast('✔ Ticket #'+t.id+' resolved · +'+t.pts+' XP'+(late?' · ⚠ past SLA':' · within SLA'));
+ setTimeout(()=>toast('💬 <b>'+esc(t.from.split(/[,(]/)[0].trim())+'</b> rated you '+stars(sc)+(t.thanks?'<br><i>"'+esc(t.thanks)+'"</i>':'')),900);
+ const after=rank();save();
+ if(after>before)setTimeout(()=>levelUp(before,after),500);
+ else if(S.resolved.length===TICKETS.length)setTimeout(finale,500);
+}
+
+/* ---------------- SOP Binder ---------------- */
+function rSop(){
+ const avail=TICKETS.filter(available);const id=ui.sopId??S.active??avail[0].id;const t=T(id);const w=W();const live=S.active===t.id;
+ const steps=t.sop.steps.map((s,i)=>{const d=live&&s[2]&&s[2](w);return`<div class="step ${d?'done':''}"><div class="n">${d?'✓':i+1}</div><div><b>${s[0]}.</b> ${s[1]}</div></div>`}).join('');
+ return`<div class="row" style="margin-bottom:10px"><select id="sop-pick" data-ch="sopPick">${avail.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>#${x.id} · ${esc(x.title)}</option>`).join('')}</select></div>
+ <span class="pill">Chapter ${t.id-100}</span><h2 style="margin:8px 0 4px">${esc(t.title)}</h2><p style="color:#555;font-style:italic">${t.sop.intro}</p>
+ ${t.sop.before.length?`<h3 style="margin:12px 0 4px">Before you start</h3><ul style="margin:0;padding-left:20px">${t.sop.before.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}
+ <h3 style="margin:14px 0 4px">Step by step</h3>${steps}
+ ${live?'':`<div class="note" style="margin-top:10px">Steps tick off live while this ticket is <b>in progress</b>. Click Start work on #${t.id}.</div>`}`;
+}
+
+/* ---------------- Directory Manager ---------------- */
+function stIcon(u){return u.locked?'<span class="pill red">🔒 Locked</span>':!u.enabled?'<span class="pill lock">⛔ Disabled</span>':'<span class="pill done">Enabled</span>'}
+function rDir(){
+ const w=W();
+ const bar=`<div class="menubar"><span>File</span><span>Action</span><span>View</span><span>Help</span></div><div class="toolbar"><span>⬅</span><span>➡</span><i></i><span>📁</span><span>📋</span><span>🔄</span><i></i><span>❔</span><i></i><span>👤</span><span>👥</span><span>🔍</span></div>`;
+ const tree=`<div class="tree"><div class="root">🗂️ Directory Manager</div><div class="root" style="padding-left:14px">⌄ 🌐 nimbus.local</div>${OUS.map(o=>`<div class="ou ${ui.dirOU===o?'on':''}" data-a="dirOU" data-v="${o}">📁 ${o}</div>`).join('')}
+  <div class="ou ${ui.dirOU==='#computers'?'on':''}" data-a="dirOU" data-v="#computers">💻 Computers</div><div class="ou ${ui.dirOU==='#groups'?'on':''}" data-a="dirOU" data-v="#groups">👥 Groups</div><div class="ou ${ui.dirOU==='#bin'?'on':''}" data-a="dirOU" data-v="#bin">🗑️ Recycle Bin</div></div>`;
+ let R='';
+ if(ui.dirOU==='#groups'){const g=ui.dirGroup,m=members(w,g);
+  R=`<div class="row" style="margin-bottom:8px"><select id="grp-pick" data-ch="grpPick">${GROUPS.map(x=>`<option ${x===g?'selected':''}>${x}</option>`).join('')}</select><span class="muted">${m.length} members</span></div>
+  <table><tr><th>Name</th><th>Title</th><th>OU</th><th></th></tr>${m.map(u=>`<tr><td>${esc(u.name)}<div class="muted mono" style="background:none;padding:0">${esc(u.sam)}</div></td><td>${esc(u.title)}</td><td>${esc(u.ou)}</td><td>${g==='Domain Users'?'':`<button class="btn dan" data-a="grpRemove" data-v="${esc(u.sam)}">Remove</button>`}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:10px"><select id="grp-add">${live(w).filter(u=>!u.groups.includes(g)).map(u=>`<option value="${esc(u.sam)}">${esc(u.name)} (${esc(u.ou)})</option>`).join('')}</select><button class="btn go" data-a="grpAdd">+ Add member</button></div>`}
+ else if(ui.dirOU==='#computers'){const c=w.computers.find(x=>x.name===ui.compSel);
+  R=`<table><tr><th>Computer</th><th>Assigned to</th><th>OS / model</th><th>Last seen</th></tr>${w.computers.map(x=>`<tr class="click ${ui.compSel===x.name?'sel':''}" data-a="compSel" data-v="${x.name}"><td>💻 <b>${x.name}</b></td><td>${esc(x.user)}</td><td>${esc(x.os)}</td><td>${esc(x.seen)}</td></tr>`).join('')}</table>`+
+  (c?`<div class="card" style="margin-top:10px"><b>🔐 BitLocker recovery keys for ${c.name}</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Match the <b>Key ID</b> shown on the user's screen. Old keys stay listed after a drive is re-encrypted.</div>
+  ${c.keys.map((k,i)=>`<div style="border-top:1px solid var(--line);padding:6px 0"><div class="kv"><div>Key ID</div><div class="mono" style="background:none"><b>${k.id}</b></div><div>Backed up</div><div>${k.date}</div><div>Recovery password</div><div class="mono" style="background:none;font-size:12px">${k.pw}</div></div>
+  <button class="btn" data-a="bitUse" data-v="${c.name}" data-k="${i}" style="margin-top:4px">📞 Read this key to the caller</button></div>`).join('')}</div>`:'<p class="muted">Select a computer to see its recovery keys.</p>')}
+ else if(ui.dirOU==='#bin'){const d=w.users.filter(u=>u.deleted);
+  R=d.length?`<table><tr><th>Deleted object</th><th>Last OU</th><th></th></tr>${d.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.ou)}</td><td><button class="btn go" data-a="dirRestore" data-v="${esc(u.sam)}">Restore</button></td></tr>`).join('')}</table>`:'<p class="muted">The Recycle Bin is empty.</p>'}
+ else{const us=live(w).filter(u=>u.ou===ui.dirOU);
+  R=`<div class="row" style="margin-bottom:8px"><button class="btn go" data-a="dirNew">+ New user</button><button class="btn" data-a="dirProps" ${ui.dirSel?'':'disabled'}>Properties</button><button class="btn dan" data-a="dirDelete" ${ui.dirSel?'':'disabled'}>Delete</button><span class="muted" style="margin-left:auto">Double-click a user to open</span></div>
+  <table><tr><th>Name</th><th>Username</th><th>Title</th><th>Status</th></tr>${us.map(u=>`<tr class="click ${ui.dirSel===u.sam?'sel':''}" data-a="dirSel" data-v="${esc(u.sam)}" data-dbl="props"><td>👤 ${esc(u.name)}</td><td class="mono" style="background:none">${esc(u.sam)}</td><td>${esc(u.title)}</td><td>${stIcon(u)}</td></tr>`).join('')||'<tr><td colspan=4 class="muted">No objects in this OU.</td></tr>'}</table>`}
+ return bar+`<div class="split">${tree}<div>${R}</div></div>`;
+}
+function openProps(sam){const w=W();w.flags['props_'+sam]=1;ui.props[sam]=ui.props[sam]||'general';const u=usr(w,sam);
+ openWin('props:'+sam,u.name+' — Properties',()=>rProps(sam),520);repaint()}
+function rProps(sam){
+ const w=W(),u=usr(w,sam);if(!u||u.deleted)return'<p class="muted">This object no longer exists (it may be in the Recycle Bin).</p>';
+ const tab=ui.props[sam],id='p-'+sam;
+ const tabs=`<div class="tabs">${[['general','General'],['account','Account'],['member','Member Of'],['auth','Authentication']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="pTab" data-v="${esc(sam)}" data-t="${k}">${l}</button>`).join('')}</div>`;
+ let B='';
+ if(tab==='general')B=`<div class="kv"><div>Display name</div><div><b>${esc(u.name)}</b></div><div>Job title</div><div>${esc(u.title)}</div><div>OU</div><div>${esc(u.ou)}</div><div>Telephone</div><div>${esc(u.phone)}</div><div>E-mail</div><div>${esc(u.sam)}@nimbusbakery.com</div></div>
+  <div class="card" style="margin-top:14px"><b>Move to OU</b><div class="row" style="margin-top:6px"><select id="${id}-ou">${OUS.map(o=>`<option ${o===u.ou?'selected':''}>${o}</option>`).join('')}</select><button class="btn" data-a="pMove" data-v="${esc(sam)}">Move</button></div></div>`;
+ if(tab==='account')B=`<div class="kv"><div>User logon name</div><div class="mono" style="background:none">${esc(u.sam)}@nimbus.local</div><div>Pre-2000 name</div><div class="mono" style="background:none">NIMBUS\\${esc(u.sam)}</div><div>Status</div><div>${stIcon(u)} ${u.mustChange?'<span class="pill open">Must change pw</span>':''}</div></div>
+  <div class="card" style="margin-top:12px">
+  <label class="ck ${u.locked?'hl':''}"><input type="checkbox" id="${id}-unlock" ${u.locked?'':'disabled'}> <span>${u.locked?'<b>Unlock account.</b> This account is currently locked out on this domain controller.':'<span class="muted">Unlock account (account is not locked)</span>'}</span></label>
+  <label class="ck"><input type="checkbox" id="${id}-dis" ${u.enabled?'':'checked'}> Account is disabled</label>
+  <label class="ck"><input type="checkbox" id="${id}-must" ${u.mustChange?'checked':''}> User must change password at next logon</label>
+  <div class="row" style="margin-top:8px"><button class="btn" data-a="resetOpen" data-v="${esc(sam)}">🔑 Reset password…</button><span style="flex:1"></span><button class="btn pri" data-a="pApply" data-v="${esc(sam)}">Apply</button></div></div>`;
+ if(tab==='member')B=`<table><tr><th>Group</th><th></th></tr>${u.groups.map(g=>`<tr><td>👥 ${g}</td><td>${g==='Domain Users'?'<span class="muted">primary group</span>':`<button class="btn dan" data-a="pGrpRm" data-v="${esc(sam)}" data-g="${g}">Remove</button>`}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:10px"><select id="${id}-grp">${GROUPS.filter(g=>!u.groups.includes(g)).map(g=>`<option>${g}</option>`).join('')}</select><button class="btn go" data-a="pGrpAdd" data-v="${esc(sam)}">+ Add</button></div>`;
+ if(tab==='auth')B=`<div class="kv"><div>MFA requirement</div><div>${u.mfaOff?'<span class="pill red">Disabled for this user ⚠</span>':'<span class="pill done">Required (company policy)</span>'}</div></div>
+  <h4 style="margin:12px 0 4px">Registered sign-in methods</h4>${u.mfa.length?`<table><tr><th>Method</th><th>Device</th><th></th></tr>${u.mfa.map((m,i)=>`<tr><td>${esc(m.m)}</td><td>${esc(m.dev)}</td><td><button class="btn dan" data-a="mfaRm" data-v="${esc(sam)}" data-k="${i}">Remove</button></td></tr>`).join('')}</table>`:'<p class="muted">No methods registered. The user will be asked to set one up at next sign-in.</p>'}
+  <div class="card" style="margin-top:10px">${u.tap?`<b>Temporary Access Pass issued</b><div class="mono" style="font-size:16px;margin:4px 0">${esc(u.tap)}</div><div class="muted" style="font-size:12px">One-time use · expires in 60 minutes. Give it to the user in person.</div>`:`<button class="btn go" data-a="tapIssue" data-v="${esc(sam)}">🎟 Issue Temporary Access Pass</button>`}
+  <div class="row" style="margin-top:8px"><button class="btn ${u.mfaOff?'go':'dan'}" data-a="mfaToggle" data-v="${esc(sam)}">${u.mfaOff?'Re-enable MFA requirement':'Disable MFA for this user'}</button></div></div>`;
+ return tabs+B;
+}
+function rReset(sam){const u=usr(W(),sam),id='r-'+sam;return`<p>Reset the password for <b>${esc(u.name)}</b>.</p>
+ <div class="kv" style="grid-template-columns:140px 1fr;align-items:center"><div>New password</div><span class="pwf"><input type="password" id="${id}-a" autocomplete="new-password"><button type="button" class="eye" data-a="pwEye" title="Show password">👁️</button></span><div>Confirm password</div><span class="pwf"><input type="password" id="${id}-b" autocomplete="new-password"><button type="button" class="eye" data-a="pwEye" title="Show password">👁️</button></span></div>
+ <label class="ck"><input type="checkbox" id="${id}-must" checked> User must change password at next logon</label>
+ <label class="ck"><input type="checkbox" id="${id}-unl" checked> Unlock the user's account</label>
+ <div class="muted" style="font-size:12px">Policy: at least 8 characters, including a number.</div><div id="${id}-err" style="color:var(--bad);margin:6px 0"></div>
+ <div class="row"><span style="flex:1"></span><button class="btn" data-a="closeWin" data-v="reset:${esc(sam)}">Cancel</button><button class="btn pri" data-a="resetDo" data-v="${esc(sam)}">OK</button></div>`}
+function rNewUser(){return`<p class="muted">Create in: <b>nimbus.local/${esc(ui.dirOU)}</b></p>
+ <div class="kv" style="grid-template-columns:130px 1fr;align-items:center"><div>First name</div><input type="text" id="nu-f"><div>Last name</div><input type="text" id="nu-l"><div>User logon name</div><input type="text" id="nu-s" placeholder="e.g. jsmith"><div>Job title</div><input type="text" id="nu-t"><div>Password</div><span class="pwf"><input type="password" id="nu-p" autocomplete="new-password"><button type="button" class="eye" data-a="pwEye" title="Show password">👁️</button></span><div>Confirm</div><span class="pwf"><input type="password" id="nu-p2" autocomplete="new-password"><button type="button" class="eye" data-a="pwEye" title="Show password">👁️</button></span></div>
+ <label class="ck"><input type="checkbox" id="nu-m" checked> User must change password at next logon</label><div id="nu-err" style="color:var(--bad);margin:6px 0"></div>
+ <div class="row"><span style="flex:1"></span><button class="btn" data-a="closeWin" data-v="newuser">Cancel</button><button class="btn pri" data-a="nuCreate">Create</button></div>`}
+const pwOk=(a,b)=>a!==b?'Passwords do not match.':a.length<8||!/\d/.test(a)?'Password does not meet the policy (8+ characters, at least one number).':'';
+
+/* ---------------- Server Manager ---------------- */
+function rSrv(){
+ const w=W(),tab=ui.smTab,sp=w.services.find(s=>s.id==='spooler').running;
+ const tabs=`<div class="tabs">${[['overview','Overview'],['services','Services'],['printers','Printers'],['dns','DNS'],['dhcp','DHCP'],['fw','Firewall'],['storage','Storage'],['backups','Backups'],['updates','Updates']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="smTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+ let B='';
+ if(tab==='overview')B=`<div class="kv"><div>Computer name</div><div>DC01</div><div>Domain</div><div>nimbus.local</div><div>Signed in as</div><div>NIMBUS\\helpdesk</div><div>Other servers</div><div>WEB01 · PRINT01 · MAIL · FILE01 · NAS01</div></div>
+  <div class="row" style="margin-top:14px">${w.services.map(s=>`<div class="card" style="flex:1;min-width:140px;border-top:4px solid ${s.running?'var(--ok)':'var(--bad)'}"><b>${esc(s.name)}</b><div class="muted">${s.host} · ${s.running?'Running':'Stopped'}</div></div>`).join('')}</div>`;
+ if(tab==='services')B=`<table><tr><th>Service</th><th>Server</th><th>Status</th><th></th></tr>${w.services.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.host}</td><td>${s.running?'<span class="pill done">Running</span>':'<span class="pill red">Stopped</span>'}</td><td>${s.running?`<button class="btn" data-a="svc" data-v="${s.id}" data-o="restart">Restart</button> <button class="btn dan" data-a="svc" data-v="${s.id}" data-o="stop">Stop</button>`:`<button class="btn go" data-a="svc" data-v="${s.id}" data-o="start">Start</button>`}</td></tr>`).join('')}</table>`;
+ if(tab==='printers')B=sp?w.printers.map((p,pi)=>`<div class="card"><div class="row"><b>🖨️ ${p.id}</b><span class="muted">${esc(p.loc)}</span><span style="flex:1"></span>${p.online?'<span class="pill done">Online</span>':`<span class="pill red">Offline</span> <button class="btn go" data-a="prnOn" data-v="${pi}">Set online</button>`} <button class="btn" data-a="prnTest" data-v="${pi}">Print test page</button></div>
+  ${p.jobs.length?`<table style="margin-top:8px"><tr><th>Document</th><th>Owner</th><th>Pages</th><th>Status</th><th></th></tr>${p.jobs.map(j=>`<tr><td>${esc(j.doc)}</td><td>${j.owner}</td><td>${j.pages}</td><td>${j.stuck?'<span class="pill red">Error — stuck</span>':'Waiting'}</td><td><button class="btn dan" data-a="prnCancel" data-v="${pi}" data-j="${j.id}">Cancel</button></td></tr>`).join('')}</table>`:'<div class="muted" style="margin-top:6px">Queue empty.</div>'}</div>`).join(''):
+  '<div class="fb no">⚠ Can\'t connect to the Print Spooler service on PRINT01. The service may be stopped.</div>';
+ if(tab==='dns')B=w.services.find(s=>s.id==='dns').running?`<p class="muted">Forward lookup zone: <b>nimbus.local</b></p><table><tr><th>Name</th><th>Type</th><th>Address</th><th></th></tr>${w.dns.map((r,i)=>`<tr><td><b>${esc(r.name)}</b></td><td>A</td><td><input type="text" id="dns-${i}" value="${esc(r.ip)}" style="width:120px"></td><td><button class="btn" data-a="dnsSave" data-v="${i}">Save</button> <button class="btn dan" data-a="dnsDel" data-v="${i}">Delete</button></td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:10px"><input type="text" id="dns-nn" placeholder="name" style="width:110px"><input type="text" id="dns-ni" placeholder="10.0.0.x" style="width:120px"><button class="btn go" data-a="dnsAdd">+ New A record</button></div>`:'<div class="fb no">⚠ The DNS Server service is not running.</div>';
+ if(tab==='dhcp'){const d=w.dhcp,exp=d.leases.filter(l=>l.expired).length,free=leasesFree(w);
+  B=w.services.find(s=>s.id==='dhcp').running?`<div class="kv"><div>Scope</div><div>Kitchen &amp; Office Wi-Fi</div><div>Range</div><div>10.0.1.${d.start} – 10.0.1.<input type="text" id="dhcp-end" value="${d.end}" style="width:56px"> <button class="btn" data-a="dhcpEnd">Set end</button></div><div>Leases in use</div><div><b>${d.leases.length}</b> (${exp} expired)</div><div>Free addresses</div><div><b style="color:${free?'var(--ok)':'var(--bad)'}">${free}</b></div></div>
+  <div class="row" style="margin:10px 0"><button class="btn go" data-a="dhcpPurge" ${exp?'':'disabled'}>Remove expired leases</button></div>
+  <div style="max-height:220px;overflow:auto"><table><tr><th>IP</th><th>Hostname</th><th>State</th></tr>${d.leases.map(l=>`<tr><td>${l.ip}</td><td>${l.host}</td><td>${l.expired?'<span class="pill lock">Expired — last seen 94 days ago</span>':'Active'}</td></tr>`).join('')}</table></div>
+  <div class="card" id="dh2-card" style="margin-top:12px"><b>Scope: ${esc(w.dhcp2.name)}</b> <span class="muted">${w.dhcp2.net} · range ${w.dhcp2.range}</span>
+  <div class="kv" style="margin-top:6px;align-items:center"><div>003 Router (default gateway)</div><div><input type="text" id="dh2-router" value="${esc(w.dhcp2.router)}" style="width:130px"></div><div>006 DNS Servers</div><div><input type="text" id="dh2-dns" value="${esc(w.dhcp2.dns)}" style="width:130px"></div></div>
+  <div class="row" style="margin-top:6px"><button class="btn pri" data-a="dh2Save">Save options</button></div></div>`:'<div class="fb no">⚠ The DHCP Server service is not running.</div>';}
+ if(tab==='storage'){const s=w.storage,used=diskUsed(w),pct=Math.round(used/s.cap*100);
+  B=`<p class="muted">FILE01 · drive <b>D:</b> (Data) · ${s.cap} GB</p><div style="height:18px;background:#eee;border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${pct>90?'var(--bad)':pct>75?'#e0a100':'var(--ok)'}"></div></div>
+  <div style="margin:4px 0 10px"><b>${used} GB used</b> · ${s.cap-used} GB free (<b style="color:${diskFree(w)<20?'var(--bad)':'var(--ok)'}">${diskFree(w)}% free</b>)</div>
+  <div class="card" style="margin-bottom:10px">Inventory app logging level: ${s.debug?'<b style="color:var(--bad)">Debug</b> <span class="muted">(writes ~180 GB a day)</span> <button class="btn" data-a="stDebug">Set to Normal</button>':'<b>Normal</b> <span class="muted">(~50 MB a day)</span>'}</div>
+  <table><tr><th>Path</th><th>Type</th><th>Size</th><th></th></tr>${[...s.items.map((x,i)=>({x,i}))].sort((a,b)=>b.x.gb-a.x.gb).map(({x,i})=>`<tr><td class="mono" style="background:none;font-size:12px">${esc(x.p)}</td><td>${{share:'📁 Shared folder (live work)',log:'📄 Log file',temp:'🗂 Temp files'}[x.k]}</td><td><b>${x.gb} GB</b></td><td>${x.gone?`<span class="pill lock">${x.gone==='archived'?'Archived to cold storage':'Deleted'}</span> <button class="btn" data-a="stRestore" data-v="${i}">Restore</button>`:`<button class="btn" data-a="stArch" data-v="${i}">Archive</button> <button class="btn dan" data-a="stDel" data-v="${i}">Delete</button>`}</td></tr>`).join('')}</table>`}
+ if(tab==='backups'){const b=w.backup;
+  B=`<div class="card"><b>💾 ${esc(b.job)}</b><div class="kv" style="margin-top:6px"><div>Runs</div><div>Every night at 1:00 AM</div><div>Runs as</div><div class="mono" style="background:none">NIMBUS\\${b.acct}</div><div>Last run</div><div>${b.when} · ${b.last==='Success'?'<span class="pill done">Success</span>':'<span class="pill red">Failed</span>'}</div>${b.err?`<div>Error</div><div style="color:var(--bad)">${esc(b.err)}</div>`:''}</div></div>
+  <div class="card" id="bk-card" style="margin-top:10px"><b>Saved credentials</b> <span class="muted">(the password the job uses to sign in as ${b.acct})</span><div class="row" style="margin-top:6px"><span class="pwf"><input type="password" id="bk-pw" placeholder="Service account password" autocomplete="new-password"><button type="button" class="eye" data-a="pwEye" title="Show password">👁️</button></span><button class="btn" data-a="bkSave">Save credentials</button></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn go" data-a="bkRun">▶ Run now</button></div>`}
+ if(tab==='updates')B=`<p class="muted">Business hours: 9 AM – 6 PM. Maintenance window: <b>7:00 PM</b>.</p>`+w.updates.map((u,i)=>`<div class="card" style="margin-bottom:8px"><div class="row"><b>🖥️ ${u.s}</b><span style="flex:1"></span>${u.reboot==='now'?'<span class="pill red">Restarted during business hours</span>':u.reboot==='scheduled'?'<span class="pill done">Restart scheduled 7:00 PM</span>':u.installed.some(k=>k.new)?`<span class="pill open">Restart required</span> <button class="btn dan" data-a="updNow" data-v="${i}">Restart now</button> <button class="btn go" data-a="updSched" data-v="${i}">Schedule restart 7:00 PM</button>`:'<span class="muted">Up to date</span>'}</div>
+  ${u.pending.length?`<table style="margin-top:6px"><tr><th>Available update</th><th>Severity</th><th></th></tr>${u.pending.map(k=>`<tr><td><b>${k.kb}</b> ${esc(k.t)}</td><td>${k.sev==='Critical'?'<span class="pill red">Critical</span>':'<span class="pill lock">Preview</span>'}</td><td><button class="btn" data-a="updInst" data-v="${i}" data-k="${k.kb}">Install</button></td></tr>`).join('')}</table>`:''}
+  <div class="muted" style="font-size:12px;margin-top:4px">Installed: ${u.installed.map(k=>`${k.kb}${k.new?` <a href="#" data-a="updUn" data-v="${i}" data-k="${k.kb}">(uninstall)</a>`:''}`).join(' · ')}</div></div>`).join('');
+ if(tab==='fw')B=`<p class="muted">Inbound block rules on the perimeter firewall.</p>${w.firewall.length?`<table><tr><th>Blocked source IP</th><th></th></tr>${w.firewall.map((ip,i)=>`<tr><td>⛔ ${ip}</td><td><button class="btn" data-a="fwDel" data-v="${i}">Remove</button></td></tr>`).join('')}</table>`:'<p>No block rules.</p>'}
+  <div class="row" style="margin-top:10px"><input type="text" id="fw-ip" placeholder="e.g. 203.0.113.5"><button class="btn pri" data-a="fwAdd">Block IP</button></div>`;
+ return tabs+B;
+}
+
+/* ---------------- Terminal ---------------- */
+function rTerm(){return`<div id="term">${ui.term.map(esc).join('\n')}\n<div class="in"><span>C:\\&gt;</span><input id="term-in" autocomplete="off" spellcheck="false"></div></div>`}
+function resolveName(n){const w=W();n=n.toLowerCase().replace(/\.nimbus\.local$/,'');if(/^\d+\.\d+\.\d+\.\d+$/.test(n))return n;const r=w.dns.find(r=>r.name===n);return r?r.ip:null}
+const HOSTS={'10.0.0.10':1,'10.0.0.25':1,'10.0.0.30':1,'10.0.0.40':1,'10.0.1.1':1,'10.0.1.57':1,'10.0.2.1':1};
+const hostUp=(w,ip)=>ip==='10.0.20.45'?w.ports[13].vlan===20&&!!w.ports[13].dev:!!HOSTS[ip];
+function runCmd(line){
+ const w=W(),out=[`C:\\> ${line}`],[c,...a]=line.trim().split(/\s+/),cmd=(c||'').toLowerCase(),arg=(a[0]||'').toLowerCase();
+ const dnsUp=w.services.find(s=>s.id==='dns').running;
+ if(!cmd){}
+ else if(cmd==='help')out.push('Commands: whoami · hostname · ipconfig [/flushdns] · nslookup <name> · ping <name|ip> · net user <username> · cls');
+ else if(cmd==='whoami')out.push('nimbus\\helpdesk');
+ else if(cmd==='hostname')out.push('WS-HELP01');
+ else if(cmd==='cls'||cmd==='clear'){ui.term=[];return}
+ else if(cmd==='ipconfig'){if(arg==='/flushdns'){w.flags.flushed=1;out.push('Successfully flushed the DNS Resolver Cache.')}else out.push('Ethernet adapter:','   IPv4 Address. . . : 10.0.1.57','   Subnet Mask . . . : 255.255.255.0','   Default Gateway . : 10.0.1.1','   DNS Servers . . . : 10.0.0.10 (dc01)')}
+ else if(cmd==='nslookup'){if(!arg)out.push('Usage: nslookup <name>');else if(!dnsUp)out.push('DNS request timed out.','*** Can\'t find server name for address 10.0.0.10');
+  else{const ip=resolveName(arg);w.flags['ns_'+arg.replace(/\..*/,'')]=1;out.push('Server:  dc01.nimbus.local','Address: 10.0.0.10','');ip?out.push('Name:    '+arg.replace(/\.nimbus\.local$/,'')+'.nimbus.local','Address: '+ip):out.push(`*** dc01.nimbus.local can't find ${arg}: Non-existent domain`)}}
+ else if(cmd==='ping'){if(!arg)out.push('Usage: ping <name|ip>');else{const ip=dnsUp||/^\d/.test(arg)?resolveName(arg):null;
+  if(!ip)out.push(`Ping request could not find host ${arg}. Please check the name and try again.`);
+  else{out.push(`Pinging ${arg} [${ip}] with 32 bytes of data:`);const up=hostUp(w,ip);for(let i=0;i<4;i++)out.push(up?`Reply from ${ip}: bytes=32 time=${1+((i*7)%4)}ms TTL=128`:'Request timed out.');
+   out.push(`Ping statistics for ${ip}: Sent = 4, Received = ${up?4:0}, Lost = ${up?0:4} (${up?0:100}% loss)`);
+   const base=arg.replace(/\..*/,'');w.flags['ping_'+base]=1;if(/^\d/.test(arg))w.flags['pingip_'+arg]=1;if(up)w.flags['ping_'+base+'_ok']=1;if(base==='intranet'&&up)w.flags.ping_intranet_ok=1}}}
+ else if(cmd==='net'&&arg==='user'){const u=usr(w,(a[1]||'').toLowerCase());if(!u||u.deleted)out.push('The user name could not be found.');else out.push('User name           '+u.sam,'Full Name           '+u.name,'Account active      '+(u.enabled?'Yes':'No'),'Account locked      '+(u.locked?'Yes':'No'),'Global Group memberships  '+u.groups.map(g=>'*'+g).join(' '))}
+ else out.push(`'${c}' is not recognized as an internal or external command.`);
+ out.push('');ui.term.push(...out);if(ui.term.length>200)ui.term=ui.term.slice(-200);
+}
+
+/* ---------------- Mail Security ---------------- */
+function rMail(){const tabs=`<div class="tabs"><button class="${ui.mailTab==='quar'?'on':''}" data-a="mailTab" data-v="quar">Quarantine</button><button class="${ui.mailTab==='mbx'?'on':''}" data-a="mailTab" data-v="mbx">Mailboxes</button></div>`;return tabs+(ui.mailTab==='mbx'?rMbx():rQuar())}
+function rMbx(){const w=W();W().flags.mbx=1;const m=w.mailboxes[ui.mbxSel];const nm=x=>x.startsWith('grp:')?'👥 '+esc(x.slice(4))+' (group)':'👤 '+esc(usr(w,x)?.name||x);
+ const perm=(k,label,desc)=>`<div class="card" style="margin-top:10px"><b>${label}</b> <span class="muted" style="font-size:12px">${desc}</span><table style="margin-top:4px">${m[k].map(x=>`<tr><td>${nm(x)}</td><td style="text-align:right"><button class="btn dan" data-a="mbxRm" data-v="${k}" data-k="${esc(x)}">Remove</button></td></tr>`).join('')||'<tr><td class="muted">Nobody</td></tr>'}</table>
+  <div class="row" style="margin-top:6px"><select id="mbx-${k}-add">${[...live(w).filter(u=>!u.sam.startsWith('svc.')).map(u=>u.sam),'grp:Domain Users','grp:Kitchen-Staff'].filter(x=>!m[k].includes(x)).map(x=>`<option value="${esc(x)}">${x.startsWith('grp:')?esc(x.slice(4))+' (group)':esc(usr(w,x).name)}</option>`).join('')}</select><button class="btn go" data-a="mbxAdd" data-v="${k}">+ Add</button></div></div>`;
+ return`<div style="display:grid;grid-template-columns:230px 1fr;gap:12px"><div>${w.mailboxes.map((x,i)=>`<div class="tk ${i===ui.mbxSel?'sel':''}" data-a="mbxSel" data-v="${i}"><h4 style="font-size:13px">📮 ${esc(x.addr)}</h4><div class="muted" style="font-size:12px">Shared · ${esc(x.name)}</div></div>`).join('')}</div>
+ <div>${m?`<h3 style="margin:0">${esc(m.addr)}</h3><div class="muted">Shared mailbox · ${esc(m.name)}</div>${perm('full','Full Access','can open and read the mailbox')}${perm('sendAs','Send As','mail they send comes from '+esc(m.addr))}`:'<p class="muted">Select a shared mailbox.</p>'}</div></div>`}
+function rQuar(){const w=W();if(!w.mail.length)return'<p class="muted">Quarantine is empty. No reported messages right now.</p>'+blockedList(w);
+ const m=w.mail[ui.mailSel]||w.mail[0];w.flags['mail'+m.id]=1;
+ const badge=s=>({quarantined:'<span class="pill open">Quarantined</span>',purged:'<span class="pill red">Purged</span>',released:'<span class="pill done">Released</span>'})[s];
+ return`<div style="display:grid;grid-template-columns:230px 1fr;gap:12px"><div>${w.mail.map((x,i)=>`<div class="tk ${i===ui.mailSel?'sel':''}" data-a="mailSel" data-v="${i}">${badge(x.status)}<h4 style="font-size:13px">${esc(x.subj)}</h4><div class="muted" style="font-size:12px">${esc(x.from)} · reported by ${x.reported}</div></div>`).join('')}</div>
+ <div><h3 style="margin:0 0 8px">${esc(m.subj)}</h3><div class="kv"><div>Display name</div><div>${esc(m.from)}</div><div>From address</div><div class="mono" style="background:none">${esc(m.addr)}</div><div>Reply-To</div><div class="mono" style="background:none">${esc(m.reply)}</div><div>SPF</div><div>${m.spf==='PASS'?'<span class="pill done">PASS</span>':'<span class="pill red">FAIL</span>'}</div><div>DKIM</div><div>${esc(m.dkim)}</div></div>
+ <div class="card" style="margin-top:10px;background:#fafbfc">${m.body}<p>👉 <u style="color:#1a5fd0">${esc(m.linkText)}</u></p><div class="muted" style="font-size:12px">🔎 Hover target (real link): <span class="mono">${esc(m.linkReal)}</span></div></div>
+ <div class="muted">Clicked by: ${m.clicked.length?m.clicked.map(s=>'<b style="color:var(--bad)">'+esc(usr(w,s).name)+'</b>').join(', '):'nobody'}</div>
+ <div class="row" style="margin-top:10px"><button class="btn dan" data-a="mailBlock" data-v="${m.id}">⛔ Block sender domain</button><button class="btn dan" data-a="mailPurge" data-v="${m.id}">🗑 Purge from all mailboxes</button><button class="btn go" data-a="mailRelease" data-v="${m.id}">✓ Release (safe)</button></div></div></div>`+blockedList(w)}
+function blockedList(w){return`<div class="card" style="margin-top:12px"><b>Blocked sender domains</b> ${w.blocked.length?w.blocked.map((d,i)=>`<span class="pill red" style="margin:2px">${esc(d)} <a href="#" data-a="unblock" data-v="${i}" style="color:inherit">✕</a></span>`).join(''):'<span class="muted">none</span>'}</div>`}
+
+/* ---------------- Network Console ---------------- */
+const VLANS={1:'1 – Default (unused)',10:'10 – Staff',12:'12 – Staff Upstairs',20:'20 – Printers',30:'30 – Guest Wi-Fi',40:'40 – Servers'};
+function rNet(){const w=W(),tab=ui.netTab||'ports';w.flags['tab_'+tab]=1;
+ const tabs=`<div class="tabs"><button class="${tab==='ports'?'on':''}" data-a="netTab" data-v="ports">Switch ports</button><button class="${tab==='acl'?'on':''}" data-a="netTab" data-v="acl">VLAN firewall</button></div>`;
+ if(tab==='ports')return tabs+`<p class="muted" style="margin:0 0 6px">CORE-SW01 · each wall jack is one port. Each port belongs to one VLAN. Subnets: VLAN 10 = 10.0.1.x · 12 = 10.0.2.x · 20 = 10.0.20.x · 30 = 10.0.30.x (guest)</p>
+  <div style="max-height:430px;overflow:auto"><table><tr><th>Port</th><th>Connected device</th><th>VLAN</th><th></th></tr>${w.ports.map((p,i)=>`<tr><td class="mono" style="background:none">${p.port}</td><td>${p.dev?esc(p.dev):'<span class="muted">— nothing plugged in —</span>'}</td><td>${p.vlan==='trunk'?'<span class="pill">Trunk (all VLANs)</span>':`<select id="port-${i}">${Object.entries(VLANS).map(([k,l])=>`<option value="${k}" ${+k===p.vlan?'selected':''}>${l}</option>`).join('')}</select>`}</td><td>${p.vlan==='trunk'?'':`<button class="btn" data-a="portSave" data-v="${i}">Save</button>`}</td></tr>`).join('')}</table></div>`;
+ return tabs+`<p class="muted" style="margin:0 0 6px">Rules between VLANs, checked top to bottom. <b>The first rule that matches wins.</b></p><table><tr><th>#</th><th>From</th><th>To</th><th>Action</th><th>Note</th><th></th></tr>${w.acl.map(r=>`<tr style="${r.on?'':'opacity:.45'}"><td>${r.id}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${r.act==='Allow'?'<span class="pill done">Allow</span>':'<span class="pill red">Deny</span>'}</td><td style="font-size:12px">${esc(r.note)}</td><td style="white-space:nowrap"><button class="btn" data-a="aclTog" data-v="${r.id}">${r.on?'Disable':'Enable'}</button> <button class="btn dan" data-a="aclDel" data-v="${r.id}">Delete</button></td></tr>`).join('')}</table>`}
+/* ---------------- Endpoint Security (EDR) ---------------- */
+function rEdr(){const w=W(),e=w.edr;
+ if(!e.alert)return'<div class="fb ok">🛡️ No active alerts. All 38 devices are healthy and reporting in.</div>';
+ w.flags.edrView=1;const box=(t,d,c='#f6f8fa')=>`<div style="background:${c};border:1px solid var(--line);border-radius:5px;padding:6px 9px;margin:4px 0"><b>${t}</b><div class="muted mono" style="background:none;font-size:11.5px">${d}</div></div>`;
+ return`<div class="card" style="border-left:5px solid var(--bad)"><div class="row"><b style="color:var(--bad)">🔴 HIGH · Suspicious PowerShell execution</b><span style="flex:1"></span>${e.fp?'<span class="pill lock">Closed as false positive</span>':'<span class="pill red">Active</span>'}</div>
+ <div class="kv" style="margin-top:6px"><div>Device</div><div><b>LT-TREYES-01</b> (Tom Reyes)</div><div>Network status</div><div>${e.isolated?'<span class="pill done">🔒 Isolated: can only reach this console</span>':'<span class="pill red">Connected to the company network</span>'}</div><div>First seen</div><div>Today 9:14 AM</div></div></div>
+ <h4 style="margin:12px 0 4px">Process tree</h4>
+ ${box('📧 OUTLOOK.EXE','Tom opened an email attachment')}<div style="margin-left:18px">${box('⚠ invoice_2291.pdf.exe','Downloads\\invoice_2291.pdf.exe · unsigned · real extension is .exe, not .pdf · SHA256 9f3c…a71e'+(e.quar?' · <b style="color:var(--ok)">QUARANTINED</b>':''),'#fff1f1')}
+ <div style="margin-left:18px">${box('⚠ powershell.exe -WindowStyle Hidden -EncodedCommand JABjAD0ATgBlAHcA…','Hidden window · decoded: downloads a second stage and reads browser saved passwords','#fff1f1')}
+ <div style="margin-left:18px">${box('🌐 Outbound connection → 45.137.22.81:443','Not a known business service · first time anyone at Nimbus has contacted it','#fff1f1')}</div></div></div>
+ <div class="row" style="margin-top:12px"><button class="btn dan" data-a="edrIso" ${e.isolated?'disabled':''}>🔒 Isolate device</button><button class="btn dan" data-a="edrQuar" ${e.quar?'disabled':''}>🧪 Quarantine file</button><button class="btn" data-a="edrFp" ${e.fp?'disabled':''}>Mark as false positive</button></div>`}
+
+/* ---------------- Event Viewer ---------------- */
+function evRows(){const w=W(),f=ui.evFilter.trim().toLowerCase();
+ const ev=[...w.events].sort((a,b)=>a.t<b.t?1:-1).filter(e=>!f||`${e.id} ${e.acct} ${e.ip} ${e.res}`.toLowerCase().includes(f));
+ return`<div class="muted" style="margin:4px 0">${ev.length} events</div><table><tr><th>Time</th><th>Event ID</th><th>Account</th><th>Source IP</th><th>Result</th></tr>${ev.map(e=>`<tr><td>${e.t}</td><td><b>${e.id}</b></td><td>${esc(e.acct)}</td><td class="mono" style="background:none">${e.ip}</td><td style="color:${/Fail/.test(e.res)?'var(--bad)':/locked/.test(e.res)?'#a26a00':'inherit'}">${esc(e.res)}</td></tr>`).join('')}</table>`}
+function rEv(){return`<div class="row"><input type="text" id="ev-filter" placeholder="Filter: event ID, account, IP…" value="${esc(ui.evFilter)}" style="flex:1"></div>
+ <div class="muted" style="font-size:12px;margin-top:4px">4624 = logon success · 4625 = logon failure · 4634 = logoff · 4740 = account locked out</div><div id="ev-table" style="max-height:440px;overflow:auto">${evRows()}</div>`}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+const val=id=>(document.getElementById(id)||{}).value;
+const chk=id=>(document.getElementById(id)||{}).checked;
+const A={
+ openDesk:()=>openDesk(),closeDesk,career,badge:()=>showBadge(false),
+ openApp:d=>{openWin(d.v);if(d.v==='term')setTimeout(()=>$('#term-in')?.focus(),20)},
+ closeWin:d=>closeWin(d.v),
+ focus:d=>{const o=WM.wins[d.v];if(!o)return;if(o.el.classList.contains('focus')&&!o.el.classList.contains('min'))A.winMin(d);else focusWin(d.v)},
+ winMin:d=>{const o=WM.wins[d.v];if(!o)return;o.el.classList.add('min');o.el.classList.remove('focus');const rest=Object.entries(WM.wins).filter(([k,w])=>!w.el.classList.contains('min')).sort((a,b)=>(+b[1].el.style.zIndex)-(+a[1].el.style.zIndex));if(rest[0])focusWin(rest[0][0])},
+ winMax:d=>{const o=WM.wins[d.v];if(!o)return;const m=o.el.classList.toggle('max');const b=o.el.querySelector('[data-a=winMax]');if(b){b.textContent=m?'❐':'☐';b.title=m?'Restore down':'Maximise'}focusWin(d.v)},
+ tTab:d=>{ui.tTab=d.v;ui.tSel=null},tSel:d=>{ui.tSel=+d.v},
+ tStart:d=>startTicket(d.v),tResolve:d=>resolveTicket(d.v),
+ tChoice:d=>{if(W().flags.choice===d.v)return;W().flags.choice=d.v;d.v==='c'?beep(880,.08):buzz()},
+ sopOpen:d=>{ui.sopId=+d.v;openWin('sop')},
+ dirOU:d=>{ui.dirOU=d.v;ui.dirSel=null;if(d.v==='#groups')W().flags['grp_'+ui.dirGroup.replace(/[- ]/g,'_')]=1;if(d.v==='#computers')W().flags.comps=1},
+ compSel:d=>{ui.compSel=d.v;W().flags['comp_'+d.v.replace(/-/g,'_')]=1},
+ bitUse:d=>{const k=W().computers.find(c=>c.name===d.v).keys[+d.k];W().flags.bitkey=k.pw;toast('📞 You read key <b>'+k.id+'</b> to the caller.')},
+ mfaRm:d=>{const u=usr(W(),d.v);const m=u.mfa.splice(+d.k,1)[0];toast('🗑 Removed '+esc(m.dev)+' from '+esc(u.name))},
+ tapIssue:d=>{const u=usr(W(),d.v);u.tap=Array.from({length:3},()=>Math.random().toString(36).slice(2,6).toUpperCase()).join('-');toast('🎟 Temporary Access Pass issued for '+esc(u.name))},
+ mfaToggle:d=>{const u=usr(W(),d.v);u.mfaOff=!u.mfaOff;u.mfaOff?buzz():beep(700,.05)},
+ mailTab:d=>{ui.mailTab=d.v},mbxSel:d=>{ui.mbxSel=+d.v;W().flags['mbx'+d.v]=1},
+ mbxAdd:d=>{const x=val('mbx-'+d.v+'-add'),m=W().mailboxes[ui.mbxSel];if(x&&!m[d.v].includes(x)){m[d.v].push(x);toast('✔ Granted '+(d.v==='full'?'Full Access':'Send As'))}},
+ mbxRm:d=>{const m=W().mailboxes[ui.mbxSel];m[d.v]=m[d.v].filter(x=>x!==d.k)},
+ stDebug:()=>{W().storage.debug=false;toast('✔ Inventory logging set to Normal')},
+ stArch:d=>{const x=W().storage.items[d.v];x.gone='archived';toast('📦 Archived '+esc(x.p)+' to cold storage ('+x.gb+' GB freed)')},
+ stDel:d=>{const x=W().storage.items[d.v];modal(`<h2>Permanently delete?</h2><p class="mono">${esc(x.p)}</p><p>${x.gb} GB. This can't be undone from here.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="modalClose">Cancel</button><button class="btn dan" data-a="stDelYes" data-v="${d.v}">Delete</button></div>`)},
+ stDelYes:d=>{$('#modal').classList.add('hidden');const x=W().storage.items[d.v];x.gone='deleted';toast('🗑 Deleted '+esc(x.p))},
+ stRestore:d=>{const x=W().storage.items[d.v];x.gone=null;toast('♻ Restored '+esc(x.p)+(x.k==='share'?' from shadow copy':''))},
+ bkSave:()=>{const p=val('bk-pw');if(!p)return toast('⚠ Type the password first');W().backup.cred=p;toast('✔ Credentials saved for the backup job')},
+ bkRun:()=>{const w=W(),b=w.backup,u=usr(w,b.acct);b.when=fmtT(S.minutes);
+  b.err=!u.enabled?'Logon failure: account currently disabled.':u.pwExpired?'Logon failure: the password for svc.backup has expired.':b.cred!==u.pw?'Logon failure: unknown user name or bad password.':u.mustChange?'Logon failure: the user must change their password before signing in. (A program can\'t do that. Untick "must change" for service accounts.)':'';
+  b.last=b.err?'Failed':'Success';b.err?buzz():jingle();toast(b.err?'❌ Backup failed':'✅ Backup completed: 1.1 TB copied to NAS01')},
+ updInst:d=>{const u=W().updates[d.v],i=u.pending.findIndex(k=>k.kb===d.k);const k=u.pending.splice(i,1)[0];k.new=true;u.installed.push(k);toast('⬇ Installed '+k.kb+' on '+u.s+'. Restart required.')},
+ updUn:d=>{const u=W().updates[d.v],i=u.installed.findIndex(k=>k.kb===d.k);const k=u.installed.splice(i,1)[0];delete k.new;u.pending.push(k);if(!u.installed.some(k=>k.new))u.reboot='';toast('↩ Uninstalled '+k.kb+' from '+u.s)},
+ updNow:d=>{const u=W().updates[d.v];u.reboot='now';buzz();toast('🔁 '+u.s+' restarting… 47 people just lost their connection')},
+ updSched:d=>{const u=W().updates[d.v];u.reboot='scheduled';toast('🕖 '+u.s+' will restart at 7:00 PM')},
+ netTab:d=>{ui.netTab=d.v;W().flags['tab_'+d.v]=1},
+ portSave:d=>{const p=W().ports[d.v],v=+val('port-'+d.v);if(v!==p.vlan){p.vlan=v;toast('✔ '+p.port+' → VLAN '+v)}},
+ aclTog:d=>{const r=W().acl.find(r=>r.id===+d.v);r.on=!r.on},
+ aclDel:d=>{const w=W();w.acl=w.acl.filter(r=>r.id!==+d.v);toast('🗑 Rule #'+d.v+' deleted')},
+ dh2Save:()=>{const r=val('dh2-router').trim(),n=val('dh2-dns').trim(),ok=x=>/^\d+\.\d+\.\d+\.\d+$/.test(x);if(!ok(r)||!ok(n))return toast('⚠ Enter valid IPv4 addresses');Object.assign(W().dhcp2,{router:r,dns:n});toast('✔ Upstairs scope options saved. Laptops pick them up on renewal.')},
+ edrIso:()=>{W().edr.isolated=true;toast('🔒 LT-TREYES-01 isolated from the network')},
+ edrQuar:()=>{W().edr.quar=true;toast('🧪 invoice_2291.pdf.exe quarantined')},
+ edrFp:()=>{W().edr.fp=true;buzz();toast('Alert closed as false positive')},
+ dirSel:d=>{const now=Date.now();if(ui.dirSel===d.v&&now-(ui.lastSel||0)<450){ui.lastSel=0;return openProps(d.v)}ui.lastSel=now;ui.dirSel=d.v;W().flags['viewed_'+d.v]=1},
+ dirProps:()=>ui.dirSel&&openProps(ui.dirSel),
+ dirDelete:()=>{const u=usr(W(),ui.dirSel);if(u)modal(`<h2>Delete ${esc(u.name)}?</h2><p>The account will go to the Recycle Bin.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="modalClose">Cancel</button><button class="btn dan" data-a="dirDeleteYes">Delete</button></div>`)},
+ dirDeleteYes:()=>{$('#modal').classList.add('hidden');const u=usr(W(),ui.dirSel);if(u){u.deleted=true;ui.dirSel=null;closeWin('props:'+u.sam);toast('🗑 '+esc(u.name)+' deleted (moved to Recycle Bin)')}},
+ dirRestore:d=>{const u=usr(W(),d.v);u.deleted=false;toast('♻ '+esc(u.name)+' restored to '+esc(u.ou))},
+ dirNew:()=>{if(ui.dirOU.startsWith('#'))return;W().flags.newuser=1;openWin('newuser','New Object — User',rNewUser,460)},
+ nuCreate:()=>{const f=val('nu-f').trim(),l=val('nu-l').trim(),s=val('nu-s').trim().toLowerCase(),e=$('#nu-err');
+  if(!f||!l||!s){e.textContent='First name, last name and logon name are required.';return'nopaint'}
+  if(usr(W(),s)){e.textContent='A user with that logon name already exists.';return'nopaint'}
+  const pe=pwOk(val('nu-p'),val('nu-p2'));if(pe){e.textContent=pe;return'nopaint'}
+  W().users.push(U(s,f+' '+l,val('nu-t').trim()||'—',ui.dirOU,[],{mustChange:chk('nu-m'),pwReset:true}));closeWin('newuser');ui.dirSel=s;toast('👤 Created '+esc(f+' '+l))},
+ grpRemove:d=>{const u=usr(W(),d.v);u.groups=u.groups.filter(g=>g!==ui.dirGroup)},
+ grpAdd:()=>{const s=val('grp-add');if(s)usr(W(),s).groups.push(ui.dirGroup)},
+ pTab:d=>{ui.props[d.v]=d.t},
+ pApply:d=>{const u=usr(W(),d.v),id='p-'+d.v;if(chk(id+'-unlock'))u.locked=false;u.enabled=!chk(id+'-dis');u.mustChange=chk(id+'-must');toast('✔ Changes applied to '+esc(u.name));beep(700,.05)},
+ pMove:d=>{const u=usr(W(),d.v),o=val('p-'+d.v+'-ou');if(o&&o!==u.ou){u.ou=o;ui.dirOU=o;ui.dirSel=u.sam;toast('📁 Moved '+esc(u.name)+' to '+esc(o))}},
+ pGrpRm:d=>{const u=usr(W(),d.v);u.groups=u.groups.filter(g=>g!==d.g)},
+ pGrpAdd:d=>{const g=val('p-'+d.v+'-grp');if(g)usr(W(),d.v).groups.push(g)},
+ resetOpen:d=>{W().flags['resetopen_'+d.v]=1;openWin('reset:'+d.v,'Reset Password',()=>rReset(d.v),420)},
+ resetDo:d=>{const id='r-'+d.v,e=document.getElementById(id+'-err'),pe=pwOk(val(id+'-a'),val(id+'-b'));if(pe){e.textContent=pe;buzz();return'nopaint'}
+  const u=usr(W(),d.v);u.pwReset=true;u.pwExpired=false;u.pw=val(id+'-a');u.mustChange=chk(id+'-must');if(chk(id+'-unl'))u.locked=false;closeWin('reset:'+d.v);toast('🔑 Password for '+esc(u.name)+' has been changed.');beep(700,.05)},
+ smTab:d=>{ui.smTab=d.v;W().flags['tab_'+d.v]=1},
+ svc:d=>{const s=W().services.find(s=>s.id===d.v);s.running=d.o!=='stop';toast((d.o==='stop'?'⏹ Stopped ':d.o==='start'?'▶ Started ':'↻ Restarted ')+esc(s.name))},
+ prnOn:d=>{W().printers[d.v].online=true},
+ prnCancel:d=>{const p=W().printers[d.v];p.jobs=p.jobs.filter(j=>j.id!==+d.j)},
+ prnTest:d=>{const p=W().printers[d.v];if(!p.online)return toast('⚠ '+p.id+' is offline');if(p.jobs.some(j=>j.stuck))return toast('⚠ Test page is stuck behind an errored job');p.jobs=[];W().flags.testpage=1;toast('🖨️ Test page printed on '+p.id+'. Queue flushed.')},
+ dnsSave:d=>{const ip=val('dns-'+d.v).trim();if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip))return toast('⚠ Not a valid IPv4 address');W().dns[d.v].ip=ip;toast('✔ Record '+W().dns[d.v].name+' → '+ip)},
+ dnsDel:d=>{W().dns.splice(+d.v,1)},
+ dnsAdd:()=>{const n=val('dns-nn').trim().toLowerCase(),ip=val('dns-ni').trim();if(!n||!/^\d+\.\d+\.\d+\.\d+$/.test(ip))return toast('⚠ Enter a name and a valid IP');const r=W().dns.find(r=>r.name===n);r?r.ip=ip:W().dns.push({name:n,ip})},
+ dhcpPurge:()=>{const d=W().dhcp,n=d.leases.filter(l=>l.expired).length;d.leases=d.leases.filter(l=>!l.expired);toast('🧹 Removed '+n+' expired leases')},
+ dhcpEnd:()=>{const n=+val('dhcp-end'),d=W().dhcp;if(!(n>=d.start&&n<=254))return toast('⚠ End must be between '+d.start+' and 254');if(n<100+d.leases.length-1&&d.leases.some(l=>+l.ip.split('.')[3]>n))return toast('⚠ Active leases exist above that address');d.end=n;toast('✔ Scope now ends at 10.0.1.'+n)},
+ fwAdd:()=>{const ip=val('fw-ip').trim();if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip))return toast('⚠ Enter a valid IPv4 address');if(!W().firewall.includes(ip))W().firewall.push(ip);toast('⛔ Blocked '+ip)},
+ fwDel:d=>{W().firewall.splice(+d.v,1)},
+ mailSel:d=>{ui.mailSel=+d.v},
+ mailBlock:d=>{const m=W().mail[d.v],dom=m.addr.split('@')[1];if(!W().blocked.includes(dom))W().blocked.push(dom);toast('⛔ Blocked '+esc(dom))},
+ mailPurge:d=>{W().mail[d.v].status='purged';toast('🗑 Purged from 43 mailboxes')},
+ mailRelease:d=>{W().mail[d.v].status='released';toast('✓ Released to recipients')},
+ unblock:d=>{W().blocked.splice(+d.v,1)},
+ pwEye:(d,el)=>{const i=el.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';el.classList.toggle('on',show);el.textContent=show?'🙈':'👁️';el.title=show?'Hide password':'Show password';i.focus();return'nopaint'},
+ modalClose:()=>{$('#modal').classList.add('hidden');renderHud()},
+ reset:()=>modal(`<h2>Start over?</h2><p>This erases all your progress and you start again as an intern.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="modalClose">Cancel</button><button class="btn dan" data-a="resetYes">Erase and restart</button></div>`),
+ resetYes:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()},
+ start:()=>{$('#title').classList.add('hidden');$('#office').classList.remove('hidden');applyView();renderHud();if(!S.seenBadge){S.seenBadge=true;save();showBadge(true)}},
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='A')e.preventDefault();
+ const r=A[el.dataset.a]?.(el.dataset,el);if(r!=='nopaint'&&inDesk)repaint();if(!inDesk)renderHud()});
+document.addEventListener('change',e=>{const c=e.target.dataset.ch;if(c==='sopPick'){ui.sopId=+e.target.value;repaint()}if(e.target.id&&/^port-/.test(e.target.id))updateGuide();if(c==='grpPick'){ui.dirGroup=e.target.value;W().flags['grp_'+ui.dirGroup.replace(/[- ]/g,'_')]=1;repaint()}});
+document.addEventListener('input',e=>{if(e.target.dataset.note){S.notes[e.target.dataset.note]=e.target.value;save();updateGuide();return}if(e.target.id==='ev-filter'){ui.evFilter=e.target.value;if(/4625|185\.220|svc\.backup/.test(ui.evFilter))W().flags.evfilter=1;$('#ev-table').innerHTML=evRows();save();updateGuide()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='term-in'&&e.key==='Enter'){runCmd(e.target.value);repaint();setTimeout(()=>{$('#term-in')?.focus();const b=WM.wins.term?.el.querySelector('.wb');if(b)b.scrollTop=b.scrollHeight},10)}});
+
+/* =====================================================================
+   MODALS
+   ===================================================================== */
+function modal(html){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}const m=$('#modal');m.innerHTML=`<div class="mbox">${html}</div>`;m.classList.remove('hidden');updateGuide()}
+function showBadge(first){
+ modal(`<div class="badge"><canvas id="bc" width="96" height="104"></canvas><div><div style="font-family:var(--px);font-size:13px;color:#b44a30;margin-bottom:6px">NIMBUS BAKERY CO.</div><div class="muted" style="font-size:11px;letter-spacing:1px">STAFF BADGE</div><b>Name:</b> You<br><b>Floor:</b> Helpdesk<br><b>Title:</b> ${esc(RANKS[rank()].name)}</div><div class="stamp">${esc(RANKS[rank()].name.toUpperCase())}</div></div>
+ <p style="margin:14px 0 6px">${first?'Welcome aboard! Walk to <b>your desk</b> (the one with the glowing screen and the <b style="color:#e63946">!</b>) and press <b>E</b>, or press <b>TAB</b> any time. Talk to Rosa if you get stuck.':'Resolved '+S.resolved.length+' of '+TICKETS.length+' tickets · '+S.xp+' XP'}</p>
+ <div style="text-align:right"><button class="pxbtn" data-a="${first?'howto':'modalClose'}">${first?'Clock in':'Close'}</button></div>`);
+ const c=$('#bc').getContext('2d');c.imageSmoothingEnabled=false;const tmp=document.createElement('canvas');tmp.width=32;tmp.height=44;
+ currentCtx=tmp.getContext('2d');person(16,42,ME,'down',0);currentCtx=cx;c.drawImage(tmp,0,-4,96,132);
+}
+let currentCtx=cx;
+function levelUp(a,b){
+ const un=TICKETS.filter(t=>t.rank===b);
+ modal(`<div style="height:14px;background:#7ee07e;border:2px solid #18202b"></div><div class="lvup">LEVEL UP!</div>
+ <div style="text-align:center;margin-bottom:12px"><span class="pill lock">${esc(RANKS[a].name)}</span> → <span class="pill" style="background:#18202b;color:#fff">${esc(RANKS[b].name)}</span></div>
+ ${un.length?`<div style="font-family:var(--px);font-size:12px;margin:10px 0 6px">HARDER TICKETS</div>${un.map(t=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee"><span><span class="pill p${t.pri}">P${t.pri}</span> <b>${esc(t.title)}</b></span><span class="muted" style="font-size:12px">${esc(t.cat)}</span></div>`).join('')}`:'<p style="text-align:center">You reached the top of the ladder!</p>'}
+ <div style="text-align:right;margin-top:14px"><button class="pxbtn" data-a="${b===RANKS.length-1?'finaleBtn':'modalClose'}">Continue</button></div>`);
+}
+A.finaleBtn=()=>finale();
+function finale(){jingle();setTimeout(jingle,500);
+ modal(`<h2>🎓 SHIFT COMPLETE</h2><p>You went from <b>Intern</b> to <b>Cybersecurity Analyst</b> and resolved all ${TICKETS.length} tickets: accounts, MFA, BitLocker, shared mailboxes, printing, DNS, DHCP, disk space, backups, patching, VLANs, firewall rules, phishing, a brute-force attack and live malware.</p>
+ ${(()=>{const x=shiftStats();return x?`<div class="card"><b>Your service record</b><div class="kv" style="margin-top:4px"><div>Customer satisfaction</div><div>${x.csat} / 5</div><div>Resolved within SLA</div><div>${x.onTime}%</div><div>Fixed on the first try</div><div>${x.ftf}%</div><div>Time on the clock</div><div>${clockStr()}</div></div></div>`:''})()}
+ <p class="muted">Those are the same skills tested in entry-level IT and security certifications (CompTIA A+, Network+, Security+). For more hands-on practice, try free labs like TryHackMe's "Pre Security" path or Microsoft Learn's Active Directory modules.</p>
+ <div style="text-align:right"><button class="btn" data-a="career">See career ladder</button> <button class="pxbtn" data-a="modalClose">Back to office</button></div>`)}
+function career(){const r=rank(),x=shiftStats();
+ modal(`<h2>Career ladder</h2>${x?`<div class="row" style="margin-bottom:10px;gap:6px"><span class="pill">😊 CSAT ${x.csat}/5</span><span class="pill">⏱ ${x.onTime}% within SLA</span><span class="pill">🎯 ${x.ftf}% first-time fix</span><span class="pill">🎫 ${x.n} resolved</span></div>`:''}<div class="ladder">${RANKS.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="${i===r?'cur':i<r?'past':''}"><small>${i+1} · ${esc(x.track)} · ${x.xp} XP</small>${esc(x.name)} ${i===r?'⬅ you':''}</div>`).join('')}</div>
+ <div style="text-align:right"><button class="pxbtn" data-a="modalClose">Close</button></div>`)}
+
+/* pixel-art character; draws onto currentCtx (office canvas, or the badge) */
+function person(x,y,c,f,s){const g=currentCtx||cx;const Px=(px,py,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x-16+px*2),Math.round(y-40+py*2),w*2,h*2)};
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y-1,10,4,0,0,7);g.fill();
+ Px(5,16-(s===1?1:0),2,4,c.pants);Px(9,16-(s===2?1:0),2,4,c.pants);Px(5,19,2,1,'#1a1a1a');Px(9,19,2,1,'#1a1a1a');
+ Px(4,10,8,7,c.shirt);Px(3,11,1,5,c.shirt);Px(12,11,1,5,c.shirt);Px(3,16,1,1,c.skin);Px(12,16,1,1,c.skin);Px(4,2,8,8,c.skin);
+ if(f==='up'){Px(4,1,8,8,c.hair);if(c.long)Px(4,9,8,3,c.hair)}
+ else{Px(4,1,8,3,c.hair);if(f!=='right')Px(3,2,1,5,c.hair);if(f!=='left')Px(12,2,1,5,c.hair);if(f==='left')Px(10,2,3,5,c.hair);if(f==='right')Px(3,2,3,5,c.hair);if(c.long){Px(3,7,1,5,c.hair);Px(12,7,1,5,c.hair)}}
+ const E='#1a1a1a';if(f==='down'){Px(6,6,1,1,E);Px(9,6,1,1,E);Px(7,8,2,1,'#b86b5a')}if(f==='left')Px(5,6,1,1,E);if(f==='right')Px(10,6,1,1,E);
+ if(c.headset){Px(4,0,8,1,'#2b2b2b');Px(3,1,1,1,'#2b2b2b');Px(12,1,1,1,'#2b2b2b');if(f!=='right')Px(3,4,1,3,'#ff7a59');if(f!=='left')Px(12,4,1,3,'#ff7a59');if(f==='down')Px(4,7,2,1,'#2b2b2b')}};
+
+/* =====================================================================
+   GUIDE — always tells the player the single next thing to do
+   ===================================================================== */
+const APP_WORDS=[['in the ticket','tickets'],['Endpoint Security','edr'],['Network Console','net'],['Mail Security','mail'],['Directory Manager','dir'],['Server Manager','srv'],['Terminal','term'],['Mail Security','mail'],['Event Viewer','ev'],['Tickets','tickets'],['<b>Account</b> tab','dir'],['Reset password','dir'],['Member Of','dir']];
+const SM_TABS={Services:'services',Printers:'printers',DNS:'dns',DHCP:'dhcp',Firewall:'fw',Storage:'storage',Backups:'backups',Updates:'updates'};
+let guideMin=false;
+function guide(){
+ const open=TICKETS.filter(t=>available(t)&&!S.resolved.includes(t.id));
+ if(S.resolved.length===TICKETS.length)return{t:'🎉 You resolved every ticket and reached the top of the ladder! Click <b>Career</b> to see it, or start a <b>New game</b> from the title screen.'};
+ if(!inDesk){
+  if(!open.length)return{t:'No tickets right now.'};
+  const a=S.active&&T(S.active);
+  return{t:(a?`You're working on <b>#${a.id} ${esc(a.title)}</b>. `:'You have <b>'+open.length+' ticket'+(open.length>1?'s':'')+'</b> waiting. ')+
+   'Follow the <b style="color:#b8860b">yellow arrow</b> to <b>your desk</b> in the Helpdesk room (the glowing screen with the red <b style="color:#e63946">!</b>). Stand on the yellow square, face the screen and press <span class="kb">E</span>.'+
+   '<br><span class="muted">Shortcut: press <span class="kb">TAB</span> from anywhere.</span>'};
+ }
+ const a=S.active&&T(S.active);
+ if(!a){const t=open.find(x=>x.id===ui.tSel)||open[0];
+  if(!WM.wins.tickets)return{t:'Open the <b>Tickets</b> app (the 🎫 icon on the left) to see your work queue.',hl:'.ic[data-v=tickets]'};
+  if(ui.tSel!==t.id||ui.tTab!=='queue')return{t:`Click ticket <b>#${t.id} ${esc(t.title)}</b> in the queue on the left to read it.`,hl:ui.tTab!=='queue'?'[data-a=tTab][data-v=queue]':`[data-a=tSel][data-v="${t.id}"]`};
+  return{t:`Read the ticket, then click <b>▶ Start work</b>. This sets up the practice network for <b>#${t.id}</b>.`,hl:`[data-a=tStart][data-v="${t.id}"]`};}
+ const w=W(),steps=a.sop.steps,checkable=steps.filter(s=>s[2]),done=checkable.filter(s=>s[2](w)).length;
+ const i=steps.findIndex(s=>s[2]&&!s[2](w));const fb=ui.fb[a.id];
+ const base={prog:checkable.length?done/checkable.length:1,id:a.id,fb:fb&&!fb.ok?fb.msg:''};
+ if(i<0&&(S.notes[a.id]||'').trim().length<20){const tw=WM.wins.tickets,on=tw&&ui.tSel===a.id&&ui.tTab==='queue';
+  return Object.assign(base,{t:`✅ The fix looks done! Before you close <b>#${a.id}</b>, write a <b>resolution note</b> in the 📝 box on the ticket: what was wrong and what you did (20+ characters).`,hl:!tw?'.ic[data-v=tickets]':ui.tTab!=='queue'?'[data-a=tTab][data-v=queue]':on?`#note-${a.id}`:`[data-a=tSel][data-v="${a.id}"]`})}
+ if(i<0){return Object.assign(base,{t:`✅ All steps for <b>#${a.id}</b> look done! Go to <b>Tickets</b> and click <b>✓ Resolve</b>. The grader will check your work.`,hl:WM.wins.tickets?(ui.tSel===a.id?`[data-a=tResolve][data-v="${a.id}"]`:`[data-a=tSel][data-v="${a.id}"]`):'.ic[data-v=tickets]'})}
+ const s=steps[i];let app=(APP_WORDS.find(([k])=>s[1].includes(k)||s[0].includes(k))||[])[1]||a.apps[0];
+ if(a.choice&&i===steps.length-1)app='tickets';
+ let hl=null;
+ if(!WM.wins[app])hl=`.ic[data-v=${app}]`;
+ else if(s[3])hl=s[3](w);
+ else if(app==='srv'){const tb=Object.keys(SM_TABS).find(k=>s[1].includes('<b>'+k+'</b>')||s[1].includes(k+':'));if(tb&&ui.smTab!==SM_TABS[tb])hl=`[data-a=smTab][data-v=${SM_TABS[tb]}]`;else hl=srvTarget(s,w)}
+ else if(app==='term')hl='#term-in';
+ else if(app==='ev')hl='#ev-filter';
+ else if(app==='mail'){const txt=s[0]+s[1];const m=w.mail;
+  if(!w.flags.mail0||!w.flags.mail1)hl=`[data-a=mailSel][data-v="${w.flags.mail0?1:0}"]`;
+  else if(/Block/.test(txt))hl=ui.mailSel===0?'[data-a=mailBlock][data-v="0"]':'[data-a=mailSel][data-v="0"]';
+  else if(/Purge/.test(txt))hl=ui.mailSel===0?'[data-a=mailPurge][data-v="0"]':'[data-a=mailSel][data-v="0"]';
+  else if(/Release/.test(txt))hl=ui.mailSel===1?'[data-a=mailRelease][data-v="1"]':'[data-a=mailSel][data-v="1"]';}
+ else if(app==='tickets'&&a.choice){if(ui.tSel!==a.id)hl=`[data-a=tSel][data-v="${a.id}"]`}
+ else if(app==='dir')hl=dirTarget(a,s,w);
+ return Object.assign(base,{t:`<b>Step ${i+1} of ${steps.length}: ${s[0]}</b><br>${s[1]}`+(hl&&hl.startsWith('.ic')?`<br><span class="muted">→ Open <b>${esc(APPS[app].t.split(' — ')[0])}</b> (glowing icon on the left).</span>`:''),hl});
+}
+/* inside Server Manager: point at the button for this step */
+function srvTarget(s,w){const txt=s[0]+' '+s[1];
+ if(ui.smTab==='services'){const sv=w.services.find(x=>txt.includes(x.name)&&!x.running);return sv?`[data-a=svc][data-v=${sv.id}][data-o=start]`:null}
+ if(ui.smTab==='printers'){for(let i=0;i<w.printers.length;i++){const p=w.printers[i];
+   if(/Cancel|stuck/i.test(txt)){const j=p.jobs.find(j=>j.stuck);if(j)return`[data-a=prnCancel][data-v="${i}"][data-j="${j.id}"]`}
+   if(/online/i.test(txt)&&!p.online)return`[data-a=prnOn][data-v="${i}"]`;
+   if(/test page/i.test(txt)&&p.id==='PRN-KITCHEN')return`[data-a=prnTest][data-v="${i}"]`}return null}
+ if(ui.smTab==='dns'){const n=w.dns.findIndex(r=>txt.includes('<code>'+r.name+'</code>'));return n>=0?`#dns-${n}`:null}
+ if(ui.smTab==='dhcp')return/expired/i.test(txt)?'[data-a=dhcpPurge]':null;
+ if(ui.smTab==='fw')return'#fw-ip';
+ return null}
+/* inside Directory Manager: point at the exact folder, person, tab or button */
+function dirTarget(a,s,w){
+ const txt=s[0]+' '+s[1],names=t=>w.users.filter(u=>t.includes(u.name));
+ const person=names(txt)[0]||names(a.sop.steps.map(x=>x[1]).join(' '))[0]||names(a.body)[0];
+ const ou=OUS.find(o=>txt.includes('<b>'+o+'</b>')||txt.includes(o+' OU')||txt.includes('→ '+o));
+ const grpName=GROUPS.find(g=>txt.includes(g));
+ if(WM.wins.newuser)return'[data-a=nuCreate]';
+ if(person&&person.deleted){return ui.dirOU!=='#bin'?'[data-a="dirOU"][data-v="#bin"]':`[data-a=dirRestore][data-v="${person.sam}"]`}
+ const pw=person&&WM.wins['props:'+person.sam];
+ if(pw){const tab=[['Account','account'],['Member Of','member'],['General','general']].find(([k])=>txt.includes('<b>'+k+'</b>'));
+  const sam=person.sam;
+  if(WM.wins['reset:'+sam])return`[data-a=resetDo][data-v="${sam}"]`;
+  if(tab&&ui.props[sam]!==tab[1])return`[data-a=pTab][data-v="${sam}"][data-t=${tab[1]}]`;
+  const cur=ui.props[sam];
+  if(cur==='account'&&/Reset password/i.test(txt))return WM.wins['reset:'+sam]?`[data-a=resetDo][data-v="${sam}"]`:`[data-a=resetOpen][data-v="${sam}"]`;
+  if(cur==='account'&&/Apply|disabled|Unlock/i.test(txt))return`[data-a=pApply][data-v="${sam}"]`;
+  if(cur==='general'&&/Move/.test(txt))return`[data-a=pMove][data-v="${sam}"]`;
+  if(cur==='member'&&/remove/i.test(txt))return`[data-a=pGrpRm][data-v="${sam}"]`;
+  if(cur==='member'&&/add/i.test(txt))return`[data-a=pGrpAdd][data-v="${sam}"]`;
+  return null}
+ if(/Groups|group/.test(txt)&&grpName&&!names(txt).length){if(ui.dirOU!=='#groups')return'[data-a="dirOU"][data-v="#groups"]';if(ui.dirGroup!==grpName)return'#grp-pick';return null}
+ if(ui.dirOU==='#groups'&&person){if(/Add/.test(txt))return'[data-a=grpAdd]';if(/Remove/.test(txt))return`[data-a=grpRemove][data-v="${person.sam}"]`}
+ if(/New user/i.test(txt)&&!live(w).some(u=>u.sam==='aokafor')){if(WM.wins.newuser)return'[data-a=nuCreate]';if(ou&&ui.dirOU!==ou)return`[data-a=dirOU][data-v="${ou}"]`;return'[data-a=dirNew]'}
+ const where=person&&!person.deleted?person.ou:ou;
+ if(where&&ui.dirOU!==where)return`[data-a=dirOU][data-v="${where}"]`;
+ if(person){if(ui.dirSel!==person.sam||!w.flags['viewed_'+person.sam])return`[data-a=dirSel][data-v="${person.sam}"]`;return'[data-a=dirProps]'}
+ return null;
+}
+function updateGuide(){
+ const g=$('#guide');const onTitle=!$('#title').classList.contains('hidden');
+ document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
+ if(onTitle){g.classList.add('hidden');return}
+ const x=guide();g.className=(inDesk?'desk':'office')+(guideMin?' min':'');
+ g.innerHTML=`<div class="gh">🧭 WHAT TO DO NEXT <button data-a="guideMin" title="Minimise">${guideMin?'▢':'—'}</button></div><div class="gb">
+ ${x.prog!=null?`<div class="gp"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}${x.t}
+ ${x.fb?`<div class="gfb"><b>Grader said:</b> ${x.fb}</div>`:''}
+ <div class="gbtns">${x.id?`<button class="btn" data-a="sopOpen" data-v="${x.id}">📘 Full guide (SOP)</button>`:''}<button class="btn" data-a="howto">❓ How to play</button></div></div>`;
+ if(x.hl&&$('#modal').classList.contains('hidden'))document.querySelectorAll(x.hl).forEach(el=>{const w=el.closest('.win.min');
+  if(w){const id=Object.keys(WM.wins).find(k=>WM.wins[k].el===w);const tb=id&&document.querySelector(`#bar [data-a=focus][data-v="${id}"]`);if(tb)tb.classList.add('pulse')}else el.classList.add('pulse')});
+}
+function howto(){
+ modal(`<div class="howto" style="max-height:78vh;overflow:auto"><h2>❓ How to play</h2>
+ <p>You're the new IT intern at Nimbus Bakery Co. Your job is to fix people's computer problems (<b>tickets</b>). Each fixed ticket gives you XP, and enough XP <b>levels you up</b> to harder tickets, through 8 ranks, all the way to <b>Cybersecurity Analyst</b>.</p>
+ <p style="background:#fff1c2;padding:8px 10px;border-radius:5px">🧭 <b>Lost? Look at the yellow "What to do next" box.</b> It always tells you the next step, and the thing you need to click <b style="outline:3px solid #ffd166;padding:0 3px">glows yellow</b>.</p>
+ <h3>The loop: do this for every ticket</h3>
+ <ol><li><b>Go to your desk.</b> In the office, follow the yellow arrow to the glowing screen with the red <b style="color:#e63946">!</b> and press <span class="kb">E</span> (or just press <span class="kb">TAB</span>).</li>
+ <li><b>Open Tickets 🎫</b> and click the top ticket in the queue. Read what the person needs.</li>
+ <li><b>Click ▶ Start work.</b> This sets up the practice network with that problem.</li>
+ <li><b>Open the SOP Binder 📘.</b> It explains the fix step by step, and steps turn <span style="background:#e3f6ea;padding:0 4px">green ✓</span> as you do them.</li>
+ <li><b>Fix it</b> using the apps on the left (see below).</li>
+ <li><b>Write a resolution note 📝</b> in the box on the ticket: one or two sentences about what was wrong and what you did.</li>
+ <li><b>Click ✓ Resolve</b> on the ticket. The grader checks your work. If it says "Not yet", read why, fix it, and Resolve again. Mistakes cost nothing.</li></ol>
+ <h3>Controls</h3>
+ <ul><li><b>Walk:</b> <span class="kb">W A S D</span> or arrow keys to walk</li><li><span class="kb">E</span>: talk / use / close a chat bubble</li><li><span class="kb">TAB</span>: open your computer · <span class="kb">ESC</span>: back to the office</li><li>On the computer: click icons to open apps, and drag window title bars to move them.</li></ul>
+ <h3>Your apps</h3>
+ <ul><li>🎫 <b>Tickets</b>: your to-do list. Start and resolve tickets here.</li>
+ <li>📘 <b>SOP Binder</b>: the step-by-step guide for each ticket.</li>
+ <li>👥 <b>Directory Manager</b>: everyone's work accounts. Folders on the left are departments. <b>Click a person twice</b> to open their settings (unlock, disable, reset password, groups). <b>Groups</b> shows who has access to what.</li>
+ <li>🖥️ <b>Server Manager</b>: the company servers. Tabs at the top: Services, Printers, DNS (names → addresses), DHCP (hands out IP addresses), Firewall (blocks IPs), Storage, Backups, Updates.</li>
+ <li>⌨️ <b>Terminal</b>: type commands like <code>nslookup intranet</code> or <code>ping web01</code>, then press Enter. Type <code>help</code> for the list.</li>
+ <li>✉️ <b>Mail Security</b>: emails people reported as suspicious.</li>
+ <li>📜 <b>Event Viewer</b>: the security log. Type in the filter box (e.g. <code>4625</code>) to search.</li>
+ <li>🔌 <b>Network Console</b>: the office network switch (which VLAN each wall port is on) and the firewall rules between VLANs.</li>
+ <li>🛡️ <b>Endpoint Security</b>: malware alerts from laptops. Isolate a device, quarantine files.</li></ul>
+ <h3>Like a real service desk</h3>
+ <ul><li><b>Priority</b>: P1 Critical (1 h SLA), P2 High (4 h), P3 Medium (8 h). Do the urgent ones first if you can.</li>
+ <li><b>SLA clock</b>: the in-game clock (top bar) runs while you play. The SLA starts when you click Start work. Shifts run 9 AM to 6 PM, and SLA time pauses overnight.</li>
+ <li><b>Customer rating</b>: 5★ if you fix it on the first try within the SLA. Each failed Resolve or a breached SLA costs a star. It never costs XP.</li></ul>
+ <h3>Tips</h3>
+ <ul><li>Messed up the lab? Click <b>↺ Restart lab</b> on the ticket to start that ticket over.</li>
+ <li>Locked tickets 🔒 unlock when you level up. Check <b>Career</b> to see your ladder.</li>
+ <li>Talk to <b>Rosa</b> (your manager, near the top-left of the office) for advice.</li>
+ <li>Your progress saves automatically.</li></ul></div>
+ <div style="text-align:right;margin-top:12px"><button class="pxbtn" data-a="modalClose">Got it!</button></div>`);
+}
+A.howto=howto;
+A.guideMin=()=>{guideMin=!guideMin};
+
+/* ---------------- view + title ---------------- */
+function applyView(){S.view='2d';cam.init=false;sizeCv();$('#keys').innerHTML='WASD / ARROWS move · E talk / use · TAB computer';save()}
+A.cycleView=()=>{};
+function renderTitle(){$('#tview').innerHTML='<div class="pstart">PRESS START<small>ON YOUR IT CAREER</small></div>'}
+
+/* ---------------- boot ---------------- */
+renderTitle();
+function renderTitleBtns(){const played=S.xp||S.resolved.length||S.active;
+ $('#tbtns').innerHTML=played?`<button class="pxbtn" data-a="start">▶ Continue shift</button><button class="pxbtn alt" data-a="howto">❓ How to play</button><button class="pxbtn alt" data-a="reset">🔄 New game</button>`:`<button class="pxbtn" data-a="start">▶ Start</button><button class="pxbtn alt" data-a="howto">❓ How to play</button>`}
+A.menu=()=>{try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+ if(inDesk){inDesk=false;$('#desk').classList.add('hidden')}talking=null;$('#talk').classList.add('hidden');$('#prompt').classList.add('hidden');
+ $('#modal').classList.add('hidden');$('#office').classList.add('hidden');save();renderTitleBtns();$('#title').classList.remove('hidden');updateGuide();return'nopaint'};
+renderTitleBtns();
+S.started=true;save();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
